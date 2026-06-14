@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XPath Forge — Campo de Práctica de Selenium & XPath</title>
+<style>
+  :root{
+    --bg:#15171a;
+    --bg-2:#1d2024;
+    --panel:#23272c;
+    --panel-2:#2b3036;
+    --line:#3a4047;
+    --steel:#7d868f;
+    --text:#e6e8ea;
+    --muted:#9aa3ac;
+    --amber:#ff8a1e;
+    --amber-2:#ffb04d;
+    --ember:#e24b1a;
+    --ok:#43b581;
+    --bad:#e25555;
+    --mono:"SFMono-Regular", Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      linear-gradient(180deg,#15171a 0%,#13151800 200px),
+      repeating-linear-gradient(45deg,#16181b 0 12px,#15171a 12px 24px);
+    color:var(--text);font-family:var(--sans);line-height:1.55;
+  }
+  a{color:var(--amber-2);text-decoration:none}
+  code,kbd{font-family:var(--mono)}
+  /* ---------- HEADER ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,#101214,#16191d);
+    border-bottom:3px solid var(--amber);
+    box-shadow:0 6px 20px #0008;
+  }
+  .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:14px 22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px}
+  .logo{width:36px;height:36px;flex:none;border-radius:6px;
+    background:repeating-linear-gradient(135deg,var(--amber) 0 7px,var(--ember) 7px 14px);
+    box-shadow:inset 0 0 0 2px #0006, 0 0 14px #ff8a1e55;display:grid;place-items:center;color:#1a1a1a;font-weight:900}
+  nav.top{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  nav.top a{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;border-radius:5px}
+  nav.top a:hover{color:var(--text);background:#ffffff0d}
+  /* ---------- HERO ---------- */
+  .hero{max-width:1180px;margin:0 auto;padding:54px 22px 30px}
+  .hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px;letter-spacing:-1px;line-height:1.05}
+  .hero h1 span{color:var(--amber)}
+  .hero p.lead{color:var(--muted);max-width:680px;font-size:18px}
+  .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);
+    color:var(--amber-2);padding:5px 10px;border-radius:20px}
+  /* ---------- LAYOUT ---------- */
+  main{max-width:1180px;margin:0 auto;padding:10px 22px 80px}
+  section.module{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-left:4px solid var(--amber);
+    border-radius:10px;padding:26px;margin:26px 0;box-shadow:0 4px 18px #0006;
+  }
+  section.module > h2{margin:0 0 4px;font-size:24px;display:flex;align-items:center;gap:10px}
+  .num{font-family:var(--mono);color:var(--ember);font-size:15px;background:#0003;border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+  h3{color:var(--amber-2);font-size:16px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+  .grid{display:grid;gap:14px}
+  @media(min-width:720px){.cols-2{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:16px}
+  .card h4{margin:0 0 6px;font-size:15px}
+  .hint{font-family:var(--mono);font-size:12.5px;color:var(--amber-2);background:#0004;border:1px dashed var(--line);
+    padding:6px 9px;border-radius:6px;display:inline-block;margin-top:8px;word-break:break-all}
+  .muted{color:var(--muted)}
+  /* ---------- CONTROLS ---------- */
+  button,.btn{font-family:var(--sans);font-weight:700;cursor:pointer;border-radius:7px;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--panel-2),#20242a);color:var(--text);padding:10px 16px;font-size:14px;transition:.15s}
+  button:hover,.btn:hover{border-color:var(--amber);color:var(--amber-2)}
+  button.primary{background:linear-gradient(180deg,var(--amber),var(--ember));color:#17120c;border-color:#0000}
+  button.primary:hover{filter:brightness(1.08);color:#17120c}
+  input,select,textarea{font-family:var(--sans);background:#14171a;border:1px solid var(--line);color:var(--text);
+    padding:9px 11px;border-radius:6px;font-size:14px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px #ff8a1e33}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px;font-weight:600}
+  .field{margin-bottom:14px}
+  /* ---------- XPATH TESTER ---------- */
+  #tester{border-left-color:var(--ok)}
+  #tester h2 .num{color:var(--ok)}
+  .tester-box{display:flex;gap:10px;flex-wrap:wrap}
+  #xpathInput{flex:1;min-width:240px;font-family:var(--mono);font-size:15px}
+  #xpathResult{margin-top:14px;font-family:var(--mono);font-size:13.5px;background:#0d0f11;border:1px solid var(--line);
+    border-radius:8px;padding:14px;max-height:260px;overflow:auto;white-space:pre-wrap}
+  .xp-hit{outline:3px solid var(--ok)!important;outline-offset:2px;background:#43b58126!important;transition:.2s}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  /* ---------- TABLE ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left}
+  thead th{background:#0d0f11;color:var(--amber-2);cursor:pointer;user-select:none;position:relative}
+  thead th:hover{color:var(--amber)}
+  tbody tr:nth-child(even){background:#ffffff06}
+  tbody tr:hover{background:#ff8a1e14}
+  .pager{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  /* ---------- FAMILY TREE (axes) ---------- */
+  .tree{font-family:var(--mono);font-size:13.5px;background:#0d0f11;border:1px solid var(--line);border-radius:8px;padding:16px}
+  .tree ul{list-style:none;margin:0;padding-left:20px;border-left:1px dashed var(--line)}
+  .tree > ul{border-left:none;padding-left:0}
+  .tree li{margin:5px 0}
+  .node{display:inline-block;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:3px 9px}
+  /* ---------- MODAL ---------- */
+  .overlay{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:100}
+  .overlay.open{display:grid}
+  .modal{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:26px;max-width:420px;box-shadow:0 20px 60px #000}
+  .hoverbox{padding:18px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+  .hoverbox:hover .secret{display:block}
+  .secret{display:none;margin-top:10px;color:var(--ok);font-family:var(--mono)}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ok);color:#0c1a12;font-weight:700;
+    padding:14px 18px;border-radius:8px;box-shadow:0 8px 24px #000a;transform:translateY(160%);transition:.35s;z-index:120}
+  .toast.show{transform:none}
+  /* ---------- CHALLENGES ---------- */
+  details.reto{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:4px 16px;margin:10px 0}
+  details.reto summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none}
+  details.reto summary::-webkit-details-marker{display:none}
+  details.reto summary::before{content:"▸ ";color:var(--amber)}
+  details.reto[open] summary::before{content:"▾ "}
+  .sol{font-family:var(--mono);font-size:13.5px;color:var(--ok);background:#0d0f11;border-left:3px solid var(--ok);
+    padding:10px 12px;border-radius:6px;margin:0 0 14px;word-break:break-all}
+  footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:30px 22px;font-size:13px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);color:var(--steel);padding:2px 7px;border-radius:5px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <div class="brand"><div class="logo">X</div> XPATH&nbsp;FORGE</div>
+    <nav class="top">
+      <a href="#tester">Tester</a>
+      <a href="#basics">Selectores</a>
+      <a href="#functions">Funciones</a>
+      <a href="#axes">Ejes</a>
+      <a href="#dynamic-id">IDs dinámicos</a>
+      <a href="#forms">Formularios</a>
+      <a href="#tables">Tablas</a>
+      <a href="#dynamic">Dinámicos</a>
+      <a href="#retos">Retos</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>El taller donde se <span>forjan</span> tus XPath</h1>
+  <p class="lead">Un campo de entrenamiento completo para practicar todo lo que aprendiste en tus tres guías de estudio de Selenium, con foco total en localización por <strong>XPath</strong>. Escribe expresiones reales y míralas resaltar elementos en vivo.</p>
+  <div class="tag-row">
+    <span class="chip">//tag[@attr]</span>
+    <span class="chip">contains()</span>
+    <span class="chip">starts-with()</span>
+    <span class="chip">text()</span>
+    <span class="chip">and / or</span>
+    <span class="chip">position() · last()</span>
+    <span class="chip">ejes (axes)</span>
+    <span class="chip">IDs dinámicos</span>
+    <span class="chip">data-driven</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============ XPATH TESTER ============ -->
+  <section class="module" id="tester">
+    <h2><span class="num">LAB</span> Probador de XPath en vivo</h2>
+    <p class="sub">Escribe cualquier expresión XPath y presiona <strong>Evaluar</strong>. Los elementos coincidentes se resaltan en verde dentro de esta página. Es la misma sintaxis que usarás en <code>driver.find_element(By.XPATH, "...")</code>.</p>
+    <div class="tester-box">
+      <input id="xpathInput" placeholder="//button[contains(text(),'Forjar')]" value="//h2" spellcheck="false" />
+      <button class="primary" onclick="runXPath()">Evaluar</button>
+      <button onclick="clearXPath()">Limpiar</button>
+    </div>
+    <div id="xpathResult" class="muted">Resultados aparecerán aquí…</div>
+  </section>
+
+  <!-- ============ BASIC SELECTORS ============ -->
+  <section class="module" id="basics">
+    <h2><span class="num">01</span> Selectores básicos: absoluto vs relativo</h2>
+    <p class="sub">Selección por etiqueta, por atributo y combinaciones. Practica diferenciar el XPath <em>absoluto</em> (<code>/html/body/...</code>) del <em>relativo</em> (<code>//...</code>).</p>
+    <div class="grid cols-3">
+      <div class="card" id="prod-001" data-tipo="herramienta" data-stock="si">
+        <h4 class="nombre">Llave de Torque</h4>
+        <p class="precio">$45</p>
+        <button class="add-cart" name="add" data-id="001">Agregar</button>
+        <span class="hint">//div[@id='prod-001']//button</span>
+      </div>
+      <div class="card" id="prod-002" data-tipo="herramienta" data-stock="no">
+        <h4 class="nombre">Taladro Industrial</h4>
+        <p class="precio">$210</p>
+        <button class="add-cart" name="add" data-id="002" disabled>Agotado</button>
+        <span class="hint">//button[@disabled]</span>
+      </div>
+      <div class="card" id="prod-003" data-tipo="consumible" data-stock="si">
+        <h4 class="nombre">Caja de Tornillos</h4>
+        <p class="precio">$12</p>
+        <button class="add-cart" name="add" data-id="003">Agregar</button>
+        <span class="hint">//div[@data-tipo='consumible']</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FUNCTIONS ============ -->
+  <section class="module" id="functions">
+    <h2><span class="num">02</span> Funciones: contains() · starts-with() · text() · and/or</h2>
+    <p class="sub">Las funciones de XPath son tu mejor arma contra atributos parcialmente dinámicos o textos visibles.</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Texto visible</h3>
+        <p id="welcome-msg-7f3a">Bienvenido al taller, operario.</p>
+        <a href="#" class="cta-link">Comenzar diagnóstico</a>
+        <span class="hint">//a[text()='Comenzar diagnóstico']</span><br>
+        <span class="hint">//p[contains(text(),'taller')]</span>
+      </div>
+      <div class="card">
+        <h3>Atributos parciales</h3>
+        <button id="btn-submit-9921" class="op-btn">Forjar pieza</button>
+        <button id="btn-submit-4410" class="op-btn">Forjar molde</button>
+        <span class="hint">//button[starts-with(@id,'btn-submit-')]</span><br>
+        <span class="hint">//button[contains(@id,'submit') and @class='op-btn']</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>AND / OR combinados</h3>
+      <input type="text" name="usuario" placeholder="usuario" class="login-field" />
+      <input type="password" name="clave" placeholder="clave" class="login-field" style="margin:0 8px" />
+      <span class="hint">//input[@name='usuario' or @name='clave']</span>
+      <span class="hint">//input[@class='login-field' and @type='password']</span>
+    </div>
+  </section>
+
+  <!-- ============ AXES ============ -->
+  <section class="module" id="axes">
+    <h2><span class="num">03</span> Laboratorio de ejes (axes)</h2>
+    <p class="sub">Navega relaciones: <code>parent</code>, <code>child</code>, <code>ancestor</code>, <code>descendant</code>, <code>following-sibling</code>, <code>preceding-sibling</code>, <code>following</code>, <code>preceding</code>. Usa el árbol genealógico de abajo en el Tester.</p>
+    <div class="tree" id="familia">
+      <ul>
+        <li><span class="node" id="abuelo">Abuelo (taller)</span>
+          <ul>
+            <li><span class="node" id="padre-1">Padre · Sección A</span>
+              <ul>
+                <li><span class="node hijo">Hijo · Banco 1</span></li>
+                <li><span class="node hijo" id="ancla">Hijo · Banco 2 (ANCLA)</span></li>
+                <li><span class="node hijo">Hijo · Banco 3</span></li>
+              </ul>
+            </li>
+            <li><span class="node" id="padre-2">Padre · Sección B</span>
+              <ul>
+                <li><span class="node hijo">Hijo · Banco 4</span></li>
+                <li><span class="node hijo">Hijo · Banco 5</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="grid cols-2" style="margin-top:14px">
+      <div class="card"><h4>Banco siguiente al ANCLA</h4><span class="hint">//span[@id='ancla']/parent::li/following-sibling::li[1]/span</span></div>
+      <div class="card"><h4>Banco anterior al ANCLA</h4><span class="hint">//span[@id='ancla']/parent::li/preceding-sibling::li[1]/span</span></div>
+      <div class="card"><h4>Ancestro Sección</h4><span class="hint">//span[@id='ancla']/ancestor::li/span[contains(text(),'Sección')]</span></div>
+      <div class="card"><h4>Todos los bancos (hijos) del abuelo</h4><span class="hint">//span[@id='abuelo']/ancestor-or-self::li//span[@class='node hijo']</span></div>
+    </div>
+  </section>
+
+  <!-- ============ DYNAMIC IDs ============ -->
+  <section class="module" id="dynamic-id">
+    <h2><span class="num">04</span> IDs dinámicos</h2>
+    <p class="sub">Cada vez que pulses <strong>Regenerar</strong>, los IDs cambian (como en apps reales). Un XPath con ID literal fallará; uno con <code>contains()</code> o <code>starts-with()</code> sobrevivirá.</p>
+    <button class="primary" onclick="regenIds()">Regenerar IDs</button>
+    <div class="grid cols-3" style="margin-top:14px">
+      <div class="card"><label>Campo email</label><input type="email" class="dyn" id="email_xxxx" placeholder="correo@taller.com"></div>
+      <div class="card"><label>Campo teléfono</label><input type="tel" class="dyn" id="phone_xxxx" placeholder="555-..."></div>
+      <div class="card"><label>Botón guardar</label><button class="dyn op-btn" id="save_xxxx">Guardar</button></div>
+    </div>
+    <p style="margin-top:12px"><span class="badge">FRÁGIL</span> <span class="hint" style="margin:0">//input[@id='email_4821']</span></p>
+    <p><span class="badge" style="border-color:var(--ok);color:var(--ok)">ROBUSTO</span> <span class="hint" style="margin:0">//input[starts-with(@id,'email_')]</span></p>
+  </section>
+
+  <!-- ============ FORMS ============ -->
+  <section class="module" id="forms">
+    <h2><span class="num">05</span> Formulario completo (data-driven)</h2>
+    <p class="sub">Todos los tipos de campo para practicar localización e ingreso de datos parametrizados.</p>
+    <form id="registro" onsubmit="return submitForm(event)">
+      <div class="grid cols-2">
+        <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" type="text" required></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required></div>
+        <div class="field"><label for="f-fecha">Fecha de ingreso</label><input id="f-fecha" name="fecha" type="date"></div>
+        <div class="field"><label for="f-rango">Años de experiencia: <output id="rangoOut">5</output></label>
+          <input id="f-rango" name="experiencia" type="range" min="0" max="30" value="5" oninput="rangoOut.value=this.value" style="width:100%"></div>
+        <div class="field"><label for="f-area">Área</label>
+          <select id="f-area" name="area">
+            <option value="">— elige —</option>
+            <option value="soldadura">Soldadura</option>
+            <option value="torno">Torno</option>
+            <option value="ensamble">Ensamble</option>
+            <option value="qa">Control de calidad</option>
+          </select></div>
+        <div class="field"><label for="f-archivo">Certificado (archivo)</label><input id="f-archivo" name="archivo" type="file"></div>
+      </div>
+      <div class="field">
+        <label>Turno (radio)</label>
+        <label style="display:inline;margin-right:16px"><input type="radio" name="turno" value="dia" checked> Día</label>
+        <label style="display:inline;margin-right:16px"><input type="radio" name="turno" value="noche"> Noche</label>
+        <label style="display:inline"><input type="radio" name="turno" value="mixto"> Mixto</label>
+      </div>
+      <div class="field">
+        <label>Equipo de protección (checkbox)</label>
+        <label style="display:inline;margin-right:16px"><input type="checkbox" name="epp" value="casco"> Casco</label>
+        <label style="display:inline;margin-right:16px"><input type="checkbox" name="epp" value="guantes"> Guantes</label>
+        <label style="display:inline"><input type="checkbox" name="epp" value="botas"> Botas</label>
+      </div>
+      <button type="submit" class="primary" id="btn-registrar">Registrar operario</button>
+      <span class="hint">//form[@id='registro']//button[@type='submit']</span>
+    </form>
+    <p id="formStatus" class="ok" style="font-family:var(--mono);margin-top:12px"></p>
+  </section>
+
+  <!-- ============ TABLES ============ -->
+  <section class="module" id="tables">
+    <h2><span class="num">06</span> Tabla dinámica (data-driven · orden · paginación)</h2>
+    <p class="sub">Filtra, ordena por columna (clic en el encabezado) y pagina. Practica localizar celdas por fila/columna y por contenido.</p>
+    <div class="tester-box" style="margin-bottom:6px">
+      <input id="tblFilter" placeholder="Filtrar por nombre..." oninput="renderTable()">
+      <button onclick="addRow()">+ Agregar fila</button>
+    </div>
+    <table id="ordenes">
+      <thead><tr>
+        <th data-key="id">ID</th>
+        <th data-key="pieza">Pieza</th>
+        <th data-key="cantidad">Cantidad</th>
+        <th data-key="estado">Estado</th>
+        <th>Acción</th>
+      </tr></thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+    <div class="pager">
+      <button onclick="pagePrev()">‹ Anterior</button>
+      <span id="pageInfo" class="muted"></span>
+      <button onclick="pageNext()">Siguiente ›</button>
+    </div>
+    <div class="grid cols-2" style="margin-top:14px">
+      <div class="card"><h4>Celda "Estado" de la fila cuya pieza es 'Pistón'</h4>
+        <span class="hint">//tr[td[text()='Pistón']]/td[@data-col='estado']</span></div>
+      <div class="card"><h4>Botón Eliminar de la primera fila</h4>
+        <span class="hint">//table[@id='ordenes']/tbody/tr[1]//button</span></div>
+    </div>
+  </section>
+
+  <!-- ============ DYNAMIC ELEMENTS ============ -->
+  <section class="module" id="dynamic">
+    <h2><span class="num">07</span> Elementos dinámicos: modal · alerta · hover · esperas</h2>
+    <p class="sub">Practica esperas explícitas: elementos que aparecen tras un retraso, ventanas modales, contenido al pasar el mouse y alertas tipo toast.</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Aparición con retraso (wait)</h3>
+        <button onclick="delayedShow()">Cargar resultado (2s)</button>
+        <p id="delayedBox" style="display:none;margin-top:10px" class="ok">✅ Pieza inspeccionada — sin defectos.</p>
+        <span class="hint">//p[@id='delayedBox']</span>
+      </div>
+      <div class="card">
+        <h3>Hover revela contenido</h3>
+        <div class="hoverbox">Pasa el mouse aquí
+          <span class="secret" id="hoverSecret">Código de lote: LOTE-7793</span>
+        </div>
+        <span class="hint">//span[@id='hoverSecret']</span>
+      </div>
+      <div class="card">
+        <h3>Ventana modal</h3>
+        <button onclick="openModal()">Abrir modal</button>
+        <span class="hint">//div[@class='modal']//button[text()='Cerrar']</span>
+      </div>
+      <div class="card">
+        <h3>Alerta / Toast</h3>
+        <button onclick="showToast()">Disparar alerta</button>
+        <span class="hint">//div[contains(@class,'toast')]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHALLENGES ============ -->
+  <section class="module" id="retos">
+    <h2><span class="num">08</span> Retos — fórjate a ti mismo</h2>
+    <p class="sub">Resuélvelos con tu cabeza, escríbelos en el <a href="#tester">Tester</a> para validarlos, y solo entonces despliega la solución.</p>
+
+    <details class="reto"><summary>Reto 1 — Selecciona el botón "Agregar" del producto con ID prod-003.</summary>
+      <p class="sol">//div[@id='prod-003']//button[text()='Agregar']</p></details>
+    <details class="reto"><summary>Reto 2 — Selecciona todos los botones que estén deshabilitados.</summary>
+      <p class="sol">//button[@disabled]</p></details>
+    <details class="reto"><summary>Reto 3 — Selecciona el input de contraseña usando AND.</summary>
+      <p class="sol">//input[@class='login-field' and @type='password']</p></details>
+    <details class="reto"><summary>Reto 4 — Obtén el banco que sigue inmediatamente al ANCLA en el árbol.</summary>
+      <p class="sol">//span[@id='ancla']/parent::li/following-sibling::li[1]/span</p></details>
+    <details class="reto"><summary>Reto 5 — Sube desde el ANCLA a su "Sección" usando un eje ancestor.</summary>
+      <p class="sol">//span[@id='ancla']/ancestor::li/span[starts-with(text(),'Padre')]</p></details>
+    <details class="reto"><summary>Reto 6 — Localiza el campo email dinámico sin depender del ID completo.</summary>
+      <p class="sol">//input[starts-with(@id,'email_')]  ·  //input[@type='email' and contains(@class,'dyn')]</p></details>
+    <details class="reto"><summary>Reto 7 — Selecciona el botón de envío DENTRO del formulario de registro.</summary>
+      <p class="sol">//form[@id='registro']//button[@type='submit']</p></details>
+    <details class="reto"><summary>Reto 8 — En la tabla, obtén la celda "Estado" de la fila cuya pieza es "Pistón".</summary>
+      <p class="sol">//tr[td[normalize-space(text())='Pistón']]/td[@data-col='estado']</p></details>
+    <details class="reto"><summary>Reto 9 — Selecciona la última fila de la tabla de órdenes.</summary>
+      <p class="sol">//table[@id='ordenes']/tbody/tr[last()]</p></details>
+    <details class="reto"><summary>Reto 10 — Selecciona el segundo encabezado de la tabla usando position().</summary>
+      <p class="sol">//table[@id='ordenes']//thead/tr/th[position()=2]</p></details>
+  </section>
+
+</main>
+
+<!-- modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 style="margin-top:0">Inspección requerida</h3>
+    <p class="muted">Confirma la calibración antes de continuar.</p>
+    <button onclick="closeModal()">Cerrar</button>
+    <button class="primary" onclick="closeModal()">Confirmar</button>
+  </div>
+</div>
+<div class="toast" id="toast">⚙️ Operación registrada con éxito</div>
+
+<footer>
+  XPATH FORGE · Campo de práctica de Selenium &amp; XPath · construido para tus 3 guías de estudio.<br>
+  <span class="badge">100% estático</span> <span class="badge">funciona offline</span> <span class="badge">listo para Netlify</span>
+</footer>
+
+<script>
+/* ---------- XPATH TESTER ---------- */
+function clearHits(){document.querySelectorAll('.xp-hit').forEach(e=>e.classList.remove('xp-hit'));}
+function clearXPath(){clearHits();document.getElementById('xpathInput').value='';
+  const r=document.getElementById('xpathResult');r.className='muted';r.textContent='Resultados aparecerán aquí…';}
+function runXPath(){
+  clearHits();
+  const expr=document.getElementById('xpathInput').value.trim();
+  const out=document.getElementById('xpathResult');
+  if(!expr){out.className='bad';out.textContent='Escribe una expresión XPath.';return;}
+  let res;
+  try{res=document.evaluate(expr,document,null,XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,null);}
+  catch(e){out.className='bad';out.textContent='✗ XPath inválido:\n'+e.message;return;}
+  const n=res.snapshotLength;
+  if(n===0){out.className='bad';out.textContent='✗ 0 coincidencias. Revisa tu expresión.';return;}
+  let lines=[];
+  for(let i=0;i<n;i++){
+    const el=res.snapshotItem(i);
+    if(el.nodeType===1){el.classList.add('xp-hit');}
+    const tag=el.nodeName.toLowerCase();
+    let txt=(el.textContent||el.nodeValue||'').trim().replace(/\s+/g,' ').slice(0,60);
+    let id=el.id?('#'+el.id):'';
+    lines.push(`[${i+1}] <${tag}${id}>  "${txt}"`);
+  }
+  out.className='ok';
+  out.textContent=`✓ ${n} coincidencia(s) resaltada(s):\n\n`+lines.join('\n');
+  const first=res.snapshotItem(0);
+  if(first&&first.scrollIntoView)first.scrollIntoView({behavior:'smooth',block:'center'});
+}
+document.getElementById('xpathInput').addEventListener('keydown',e=>{if(e.key==='Enter')runXPath();});
+
+/* ---------- DYNAMIC IDs ---------- */
+function rand(){return Math.floor(1000+Math.random()*9000);}
+function regenIds(){
+  document.querySelector('#dynamic-id input[type=email]').id='email_'+rand();
+  document.querySelector('#dynamic-id input[type=tel]').id='phone_'+rand();
+  document.querySelector('#dynamic-id button.dyn').id='save_'+rand();
+  showToast('IDs regenerados — ¡tu XPath literal ahora falla!');
+}
+regenIds();
+
+/* ---------- FORM ---------- */
+function submitForm(e){e.preventDefault();
+  document.getElementById('formStatus').textContent='✓ Operario registrado (envío simulado).';return false;}
+
+/* ---------- TABLE ---------- */
+let data=[
+  {id:101,pieza:'Pistón',cantidad:40,estado:'En proceso'},
+  {id:102,pieza:'Cigüeñal',cantidad:12,estado:'Completado'},
+  {id:103,pieza:'Válvula',cantidad:85,estado:'Pendiente'},
+  {id:104,pieza:'Engranaje',cantidad:30,estado:'En proceso'},
+  {id:105,pieza:'Rodamiento',cantidad:120,estado:'Completado'},
+  {id:106,pieza:'Resorte',cantidad:200,estado:'Pendiente'},
+  {id:107,pieza:'Buje',cantidad:60,estado:'En proceso'},
+  {id:108,pieza:'Junta',cantidad:75,estado:'Completado'},
+];
+let sortKey='id',sortAsc=true,page=0;const PER=4;
+function renderTable(){
+  const f=document.getElementById('tblFilter').value.toLowerCase();
+  let rows=data.filter(r=>r.pieza.toLowerCase().includes(f));
+  rows.sort((a,b)=>{let x=a[sortKey],y=b[sortKey];
+    if(typeof x==='string'){x=x.toLowerCase();y=y.toLowerCase();}
+    return (x>y?1:x<y?-1:0)*(sortAsc?1:-1);});
+  const pages=Math.max(1,Math.ceil(rows.length/PER));
+  if(page>=pages)page=pages-1;if(page<0)page=0;
+  const slice=rows.slice(page*PER,page*PER+PER);
+  const body=document.getElementById('tblBody');
+  body.innerHTML=slice.map(r=>`<tr data-id="${r.id}">
+    <td data-col="id">${r.id}</td>
+    <td data-col="pieza">${r.pieza}</td>
+    <td data-col="cantidad">${r.cantidad}</td>
+    <td data-col="estado">${r.estado}</td>
+    <td><button onclick="delRow(${r.id})">Eliminar</button></td></tr>`).join('');
+  document.getElementById('pageInfo').textContent=`Página ${page+1} de ${pages} · ${rows.length} órdenes`;
+}
+function pagePrev(){page--;renderTable();}
+function pageNext(){page++;renderTable();}
+function delRow(id){data=data.filter(r=>r.id!==id);renderTable();}
+function addRow(){const piezas=['Polea','Eje','Cadena','Filtro','Manguera'];
+  const est=['En proceso','Completado','Pendiente'];
+  const nid=Math.max(...data.map(r=>r.id),100)+1;
+  data.push({id:nid,pieza:piezas[Math.floor(Math.random()*piezas.length)],
+    cantidad:Math.floor(Math.random()*200)+1,estado:est[Math.floor(Math.random()*est.length)]});
+  renderTable();}
+document.querySelectorAll('#ordenes thead th[data-key]').forEach(th=>{
+  th.addEventListener('click',()=>{const k=th.dataset.key;
+    if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=true;}renderTable();});});
+renderTable();
+
+/* ---------- DYNAMIC ELEMENTS ---------- */
+function delayedShow(){setTimeout(()=>{document.getElementById('delayedBox').style.display='block';},2000);}
+function openModal(){document.getElementById('overlay').classList.add('open');}
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal();});
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');
+  if(msg)t.textContent='⚙️ '+msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+</script>
+</body>
+</html>
