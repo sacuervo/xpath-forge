@@ -45,8 +45,26 @@
     background:repeating-linear-gradient(135deg,var(--amber) 0 7px,var(--ember) 7px 14px);
     box-shadow:inset 0 0 0 2px #0006, 0 0 14px #ff8a1e55;display:grid;place-items:center;color:#1a1a1a;font-weight:900}
   nav.top{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-  nav.top a{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;border-radius:5px}
+  nav.top a{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:8px 14px;border-radius:5px;border:1px solid transparent}
   nav.top a:hover{color:var(--text);background:#ffffff0d}
+  nav.top a.active{color:var(--amber);border-color:var(--amber);background:#ff8a1e14}
+  /* hamburger + drawer */
+  .hamb{font-size:20px;line-height:1;padding:8px 13px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--text)}
+  .hamb:hover{border-color:var(--amber);color:var(--amber-2)}
+  .drawer-overlay{position:fixed;inset:0;background:#000a;z-index:60;opacity:0;visibility:hidden;transition:.25s}
+  .drawer-overlay.open{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:310px;max-width:85vw;z-index:70;
+    background:linear-gradient(180deg,#101214,#1a1d21);border-right:3px solid var(--amber);
+    transform:translateX(-100%);transition:transform .28s ease;box-shadow:6px 0 30px #000b;overflow-y:auto}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;font-weight:800;
+    letter-spacing:.5px;color:var(--amber);border-bottom:1px solid var(--line);text-transform:uppercase;font-size:13px}
+  .drawer-head button{background:none;border:none;color:var(--muted);font-size:20px;padding:0 4px}
+  .drawer-head button:hover{color:var(--amber)}
+  .drawer-nav{display:flex;flex-direction:column;padding:10px}
+  .drawer-nav a{color:var(--muted);font-size:14px;font-weight:600;padding:11px 12px;border-radius:6px;border-left:3px solid transparent}
+  .drawer-nav a:hover{color:var(--text);background:#ffffff0d;border-left-color:var(--amber)}
+  .drawer-nav .grp{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.7px;padding:14px 12px 4px;font-weight:700}
   /* ---------- HERO ---------- */
   .hero{max-width:1180px;margin:0 auto;padding:54px 22px 30px}
   .hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px;letter-spacing:-1px;line-height:1.05}
@@ -132,20 +150,34 @@
 <body>
 <header class="site">
   <div class="bar">
+    <button class="hamb" onclick="toggleDrawer()" aria-label="Abrir menú de secciones">☰</button>
     <div class="brand"><div class="logo">X</div> XPATH&nbsp;FORGE</div>
     <nav class="top">
-      <a href="#tester">Tester</a>
-      <a href="#basics">Selectores</a>
-      <a href="#functions">Funciones</a>
-      <a href="#axes">Ejes</a>
-      <a href="#dynamic-id">IDs dinámicos</a>
-      <a href="#forms">Formularios</a>
-      <a href="#tables">Tablas</a>
-      <a href="#dynamic">Dinámicos</a>
-      <a href="#retos">Retos</a>
+      <a href="index.html" class="active">Laboratorio</a>
+      <a href="wiki.html">Wiki</a>
     </nav>
   </div>
 </header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Secciones del laboratorio">
+  <div class="drawer-head"><span>⚙ Secciones · Laboratorio</span><button onclick="closeDrawer()" aria-label="Cerrar">✕</button></div>
+  <nav class="drawer-nav">
+    <a href="#tester" onclick="closeDrawer()">LAB · Tester en vivo</a>
+    <span class="grp">Fundamentos</span>
+    <a href="#basics" onclick="closeDrawer()">01 · Selectores básicos</a>
+    <a href="#functions" onclick="closeDrawer()">02 · Funciones (contains, text…)</a>
+    <a href="#axes" onclick="closeDrawer()">03 · Laboratorio de ejes</a>
+    <a href="#dynamic-id" onclick="closeDrawer()">04 · IDs dinámicos</a>
+    <span class="grp">Práctica aplicada</span>
+    <a href="#forms" onclick="closeDrawer()">05 · Formulario data-driven</a>
+    <a href="#tables" onclick="closeDrawer()">06 · Tabla dinámica</a>
+    <a href="#dynamic" onclick="closeDrawer()">07 · Elementos dinámicos</a>
+    <a href="#retos" onclick="closeDrawer()">08 · Retos</a>
+    <span class="grp">Ir a</span>
+    <a href="wiki.html">📖 Wiki de XPath</a>
+  </nav>
+</aside>
 
 <div class="hero">
   <h1>El taller donde se <span>forjan</span> tus XPath</h1>
@@ -426,6 +458,13 @@
 </footer>
 
 <script>
+/* ---------- DRAWER ---------- */
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawerOverlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
 /* ---------- XPATH TESTER ---------- */
 function clearHits(){document.querySelectorAll('.xp-hit').forEach(e=>e.classList.remove('xp-hit'));}
 function clearXPath(){clearHits();document.getElementById('xpathInput').value='';

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wiki XPath — XPath Forge</title>
+<style>
+  :root{
+    --bg:#15171a;--bg-2:#1d2024;--panel:#23272c;--panel-2:#2b3036;--line:#3a4047;--steel:#7d868f;
+    --text:#e6e8ea;--muted:#9aa3ac;--amber:#ff8a1e;--amber-2:#ffb04d;--ember:#e24b1a;--ok:#43b581;--bad:#e25555;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;--sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,#15171a 0%,#13151800 200px),repeating-linear-gradient(45deg,#16181b 0 12px,#15171a 12px 24px);
+    color:var(--text);font-family:var(--sans);line-height:1.6}
+  a{color:var(--amber-2);text-decoration:none}
+  code,kbd,pre{font-family:var(--mono)}
+  /* header */
+  header.site{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#101214,#16191d);
+    border-bottom:3px solid var(--amber);box-shadow:0 6px 20px #0008}
+  .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:14px 22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px}
+  .logo{width:36px;height:36px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,var(--amber) 0 7px,var(--ember) 7px 14px);
+    box-shadow:inset 0 0 0 2px #0006,0 0 14px #ff8a1e55;display:grid;place-items:center;color:#1a1a1a;font-weight:900}
+  nav.top{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  nav.top a{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:8px 14px;border-radius:5px;border:1px solid transparent}
+  nav.top a:hover{color:var(--text);background:#ffffff0d}
+  nav.top a.active{color:var(--amber);border-color:var(--amber);background:#ff8a1e14}
+  .hamb{font-size:20px;line-height:1;padding:8px 13px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--text)}
+  .hamb:hover{border-color:var(--amber);color:var(--amber-2)}
+  /* drawer */
+  .drawer-overlay{position:fixed;inset:0;background:#000a;z-index:60;opacity:0;visibility:hidden;transition:.25s}
+  .drawer-overlay.open{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:320px;max-width:85vw;z-index:70;
+    background:linear-gradient(180deg,#101214,#1a1d21);border-right:3px solid var(--amber);
+    transform:translateX(-100%);transition:transform .28s ease;box-shadow:6px 0 30px #000b;overflow-y:auto}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;font-weight:800;
+    letter-spacing:.5px;color:var(--amber);border-bottom:1px solid var(--line);text-transform:uppercase;font-size:13px}
+  .drawer-head button{background:none;border:none;color:var(--muted);font-size:20px;padding:0 4px;cursor:pointer}
+  .drawer-head button:hover{color:var(--amber)}
+  .drawer-nav{display:flex;flex-direction:column;padding:10px}
+  .drawer-nav a{color:var(--muted);font-size:14px;font-weight:600;padding:10px 12px;border-radius:6px;border-left:3px solid transparent}
+  .drawer-nav a:hover{color:var(--text);background:#ffffff0d;border-left-color:var(--amber)}
+  .drawer-nav .grp{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.7px;padding:14px 12px 4px;font-weight:700}
+  /* hero */
+  .hero{max-width:1180px;margin:0 auto;padding:46px 22px 18px}
+  .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px;letter-spacing:-1px;line-height:1.05}
+  .hero h1 span{color:var(--amber)}
+  .hero p{color:var(--muted);max-width:720px;font-size:17px}
+  /* content */
+  main{max-width:900px;margin:0 auto;padding:10px 22px 90px}
+  article{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-left:4px solid var(--amber);
+    border-radius:10px;padding:8px 30px 26px;margin:24px 0;box-shadow:0 4px 18px #0006}
+  article > h2{font-size:23px;margin:24px 0 4px;display:flex;align-items:center;gap:10px;scroll-margin-top:84px}
+  .vid{font-family:var(--mono);color:var(--ember);font-size:13px;background:#0003;border:1px solid var(--line);padding:3px 9px;border-radius:6px;white-space:nowrap}
+  h3{color:var(--amber-2);font-size:16px;margin:24px 0 8px}
+  h4{color:var(--text);font-size:15px;margin:18px 0 6px}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  strong{color:#fff}
+  /* code */
+  pre{position:relative;background:#0d0f11;border:1px solid var(--line);border-radius:8px;padding:14px 14px;overflow:auto;font-size:13.5px;line-height:1.5;margin:12px 0}
+  pre code{color:#dfe6ee}
+  pre .cmt{color:#6f7a85}
+  :not(pre)>code{background:#0d0f11;border:1px solid var(--line);color:var(--amber-2);padding:1.5px 6px;border-radius:5px;font-size:13px}
+  .copy{position:absolute;top:8px;right:8px;font-family:var(--sans);font-size:11px;font-weight:700;cursor:pointer;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:4px 9px;border-radius:5px}
+  .copy:hover{border-color:var(--amber);color:var(--amber-2)}
+  .copy.done{color:var(--ok);border-color:var(--ok)}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  thead th{background:#0d0f11;color:var(--amber-2)}
+  tbody tr:nth-child(even){background:#ffffff06}
+  /* callouts */
+  .note{border-left:3px solid var(--ok);background:#0d0f11;border-radius:6px;padding:10px 14px;margin:14px 0;font-size:14px}
+  .warn{border-left:3px solid var(--ember);background:#0d0f11;border-radius:6px;padding:10px 14px;margin:14px 0;font-size:14px}
+  .note b,.warn b{color:#fff}
+  .try{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:#ff8a1e14;border:1px solid var(--amber);
+    color:var(--amber-2);padding:6px 12px;border-radius:6px}
+  .ascii{white-space:pre;font-family:var(--mono);font-size:13px;color:var(--amber-2);background:#0d0f11;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto}
+  footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:30px 22px;font-size:13px;max-width:1180px;margin:0 auto}
+  .badge{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);color:var(--steel);padding:2px 7px;border-radius:5px}
+  ul.clean{margin:10px 0;padding-left:20px}
+  ul.clean li{margin:5px 0}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <button class="hamb" onclick="toggleDrawer()" aria-label="Abrir índice de la wiki">☰</button>
+    <div class="brand"><div class="logo">X</div> XPATH&nbsp;FORGE</div>
+    <nav class="top">
+      <a href="index.html">Laboratorio</a>
+      <a href="wiki.html" class="active">Wiki</a>
+    </nav>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Índice de la wiki">
+  <div class="drawer-head"><span>📖 Índice · Wiki</span><button onclick="closeDrawer()" aria-label="Cerrar">✕</button></div>
+  <nav class="drawer-nav">
+    <a href="#intro" onclick="closeDrawer()">Introducción</a>
+    <span class="grp">Fundamentos</span>
+    <a href="#v1" onclick="closeDrawer()">#1 · Sintaxis básica</a>
+    <a href="#v2" onclick="closeDrawer()">#2 · Relativo vs Absoluto</a>
+    <a href="#v3" onclick="closeDrawer()">#3 · starts-with()</a>
+    <a href="#v4" onclick="closeDrawer()">#4 · contains()</a>
+    <a href="#v5" onclick="closeDrawer()">#5 · text()</a>
+    <a href="#v6" onclick="closeDrawer()">#6 · AND / OR</a>
+    <span class="grp">Ejes (Axes)</span>
+    <a href="#v7" onclick="closeDrawer()">#7 · parent · child · self</a>
+    <a href="#v8" onclick="closeDrawer()">#8 · descendant</a>
+    <a href="#v9" onclick="closeDrawer()">#9 · ancestor</a>
+    <a href="#v10" onclick="closeDrawer()">#10 · following</a>
+    <a href="#v11" onclick="closeDrawer()">#11 · preceding</a>
+    <span class="grp">Referencia</span>
+    <a href="#resumen" onclick="closeDrawer()">Resumen rápido</a>
+    <a href="#cheatsheet" onclick="closeDrawer()">Cheat Sheet</a>
+    <span class="grp">Ir a</span>
+    <a href="index.html">🧪 Laboratorio de práctica</a>
+  </nav>
+</aside>
+
+<div class="hero" id="intro">
+  <h1>Wiki de <span>XPath</span> para Selenium</h1>
+  <p>Tu guía de estudio completa (videos #1 al #11) en un solo lugar: sintaxis, funciones y los once ejes del DOM. Cada bloque de código se puede copiar con un clic, y puedes probar cualquier expresión en el <a href="index.html">Laboratorio</a>.</p>
+</div>
+
+<main>
+
+<!-- ===== V1 ===== -->
+<article>
+<h2 id="v1"><span class="vid">Video #1</span> Introducción y sintaxis básica</h2>
+
+<h3>¿Qué es XPath?</h3>
+<p>XPath (XML Path Language) es un lenguaje de consulta para navegar y seleccionar nodos en un documento XML o HTML. En Selenium se usa como estrategia de localización mediante <code>By.xpath()</code> y es el más flexible de todos los localizadores.</p>
+
+<h3>Sintaxis básica</h3>
+<pre><code>//tagName[@attribute='value']</code></pre>
+<table><thead><tr><th>Parte</th><th>Significado</th></tr></thead><tbody>
+<tr><td><code>//</code></td><td>Busca en cualquier parte del documento (no desde la raíz)</td></tr>
+<tr><td><code>tagName</code></td><td>Tipo de elemento HTML (<code>input</code>, <code>button</code>, <code>div</code>, <code>a</code>, <code>label</code>…)</td></tr>
+<tr><td><code>@attribute</code></td><td>Nombre del atributo (<code>id</code>, <code>name</code>, <code>class</code>, <code>type</code>, <code>href</code>…)</td></tr>
+<tr><td><code>'value'</code></td><td>El valor del atributo a coincidir</td></tr>
+</tbody></table>
+
+<h3>Ejemplos comunes</h3>
+<pre><code>driver.findElement(By.xpath("//input[@id='username']"));
+driver.findElement(By.xpath("//button[@type='submit']"));
+driver.findElement(By.xpath("//a[@href='/login']"));
+driver.findElement(By.xpath("//input[@name='email']"));
+driver.findElement(By.xpath("//div[@class='container']"));</code></pre>
+
+<h3>XPath vs otros localizadores</h3>
+<table><thead><tr><th>Localizador</th><th>Equivalente XPath</th></tr></thead><tbody>
+<tr><td><code>By.id("x")</code></td><td><code>By.xpath("//*[@id='x']")</code></td></tr>
+<tr><td><code>By.name("x")</code></td><td><code>By.xpath("//*[@name='x']")</code></td></tr>
+<tr><td><code>By.className("x")</code></td><td><code>By.xpath("//*[@class='x']")</code></td></tr>
+<tr><td><code>By.linkText("x")</code></td><td><code>By.xpath("//a[text()='x']")</code></td></tr>
+</tbody></table>
+<p>XPath brilla cuando ningún localizador simple funciona — sobre todo en condiciones complejas, coincidencias parciales y recorrido del DOM.</p>
+
+<h3>Probar XPath en el navegador</h3>
+<p>Abre Chrome DevTools (<code>F12</code>) → pestaña <strong>Console</strong>:</p>
+<pre><code>$x("//input[@id='username']")          <span class="cmt">// devuelve los elementos coincidentes</span>
+$x("//button[@type='submit']")[0]      <span class="cmt">// accede al primer resultado</span></code></pre>
+<p>O en el panel <strong>Elements</strong> → <code>Ctrl+F</code> para abrir la barra de búsqueda y escribe tu expresión XPath.</p>
+<a class="try" href="index.html#tester">▶ Pruébalo en el Tester del Laboratorio</a>
+</article>
+
+<!-- ===== V2 ===== -->
+<article>
+<h2 id="v2"><span class="vid">Video #2</span> XPath relativo vs absoluto</h2>
+
+<h3>XPath absoluto</h3>
+<p>Empieza con una sola <code>/</code> y traza la <strong>ruta completa desde la raíz HTML</strong> hasta el elemento.</p>
+<pre><code>/html/body/div[1]/form/div[2]/input[1]</code></pre>
+<ul class="clean">
+<li>Comienza en la raíz del documento (<code>/html</code>)</li>
+<li>Cada paso de la ruta debe ser exacto</li>
+<li><strong>Frágil</strong> — se rompe si se agrega, elimina o reordena cualquier elemento de la ruta</li>
+<li>No recomendado para automatización</li>
+</ul>
+<pre><code><span class="cmt">// XPath absoluto — evítalo</span>
+driver.findElement(By.xpath("/html/body/div[1]/div[2]/form/input[1]"));</code></pre>
+
+<h3>XPath relativo</h3>
+<p>Empieza con <code>//</code> y busca en todo el documento un elemento coincidente <strong>sin importar dónde aparezca</strong>.</p>
+<pre><code>//input[@id='username']</code></pre>
+<ul class="clean">
+<li>Comienza con <code>//</code> (doble barra)</li>
+<li>No depende de la ruta completa desde la raíz</li>
+<li><strong>Robusto</strong> — solo se rompe si cambian los atributos del propio elemento</li>
+<li>El enfoque estándar en automatización</li>
+</ul>
+
+<h3>Comparación lado a lado</h3>
+<pre><code>&lt;html&gt;
+  &lt;body&gt;
+    &lt;div class="container"&gt;
+      &lt;form id="loginForm"&gt;
+        &lt;input id="username" type="text" /&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<table><thead><tr><th>Tipo</th><th>Expresión</th><th>¿Se rompe si se agrega un &lt;div&gt;?</th></tr></thead><tbody>
+<tr><td>Absoluto</td><td><code>/html/body/div/form/input</code></td><td>Sí</td></tr>
+<tr><td>Relativo</td><td><code>//input[@id='username']</code></td><td>No</td></tr>
+</tbody></table>
+
+<div class="warn"><b>"Copy XPath" de DevTools genera absoluto.</b> Clic derecho → Copy → Copy XPath da una ruta absoluta. Sirve como punto de partida rápido, pero conviértela siempre a relativa antes de usarla en pruebas.</div>
+<pre><code><span class="cmt">// DevTools (evitar):</span>
+/html/body/div[1]/div[2]/form/div[1]/input
+<span class="cmt">// Convertido a relativo (usar):</span>
+//input[@id='username']</code></pre>
+</article>
+
+<!-- ===== V3 ===== -->
+<article>
+<h2 id="v3"><span class="vid">Video #3</span> Función starts-with()</h2>
+<p>Coincide con elementos cuyo atributo <strong>comienza con</strong> una cadena dada. Útil cuando los IDs o clases son parcialmente dinámicos pero comparten un prefijo estable.</p>
+<h3>Sintaxis</h3>
+<pre><code>//tagName[starts-with(@attribute, 'prefijo')]</code></pre>
+<h3>Ejemplos</h3>
+<pre><code><span class="cmt">// Coincide: id="username", id="user_email", id="user123"</span>
+driver.findElement(By.xpath("//input[starts-with(@id, 'user')]"));
+
+<span class="cmt">// Coincide: class="btn-primary", class="btn-secondary"</span>
+driver.findElement(By.xpath("//button[starts-with(@class, 'btn')]"));
+
+<span class="cmt">// Coincide: href="/products/shoes", href="/products/bags"</span>
+driver.findElement(By.xpath("//a[starts-with(@href, '/products')]"));</code></pre>
+<h4>starts-with sobre nodos de texto</h4>
+<pre><code><span class="cmt">// Coincide: &lt;h2&gt;Welcome back, John&lt;/h2&gt;, &lt;h2&gt;Welcome to the site&lt;/h2&gt;</span>
+driver.findElement(By.xpath("//h2[starts-with(text(), 'Welcome')]"));</code></pre>
+<div class="note"><b>Cuándo usarlo:</b> el <code>id</code> o <code>class</code> tiene prefijo estable pero sufijo dinámico (ej. <code>input_20394</code>, <code>input_58421</code>), o solo conoces el inicio del valor.</div>
+<pre><code>&lt;input id="email_field_20394" type="email" /&gt;
+<span class="cmt">// →</span>
+driver.findElement(By.xpath("//input[starts-with(@id, 'email_field')]"));</code></pre>
+<a class="try" href="index.html#dynamic-id">▶ Practica con IDs dinámicos en el Laboratorio</a>
+</article>
+
+<!-- ===== V4 ===== -->
+<article>
+<h2 id="v4"><span class="vid">Video #4</span> Función contains()</h2>
+<p>Coincide con elementos cuyo atributo <strong>contiene</strong> una subcadena (en cualquier posición). Más flexible que <code>starts-with()</code>.</p>
+<h3>Sintaxis</h3>
+<pre><code>//tagName[contains(@attribute, 'subcadena')]</code></pre>
+<h3>Ejemplos</h3>
+<pre><code><span class="cmt">// id="username_field", id="new_username", id="username"</span>
+driver.findElement(By.xpath("//input[contains(@id, 'username')]"));
+
+<span class="cmt">// cualquier botón cuyo class incluya 'btn-primary'</span>
+driver.findElement(By.xpath("//button[contains(@class, 'btn-primary')]"));
+
+<span class="cmt">// cualquier enlace que apunte a algo dentro de /login</span>
+driver.findElement(By.xpath("//a[contains(@href, 'login')]"));</code></pre>
+<h4>contains() sobre nodos de texto</h4>
+<pre><code>driver.findElement(By.xpath("//p[contains(text(), 'Sign In')]"));
+driver.findElement(By.xpath("//a[contains(text(), 'Forgot')]"));</code></pre>
+<h3>contains() vs starts-with()</h3>
+<table><thead><tr><th>Función</th><th>Coincide</th><th>Valor de ejemplo</th></tr></thead><tbody>
+<tr><td><code>starts-with(@id, 'user')</code></td><td>El valor empieza con "user"</td><td><code>user123</code>, <code>username</code></td></tr>
+<tr><td><code>contains(@id, 'name')</code></td><td>El valor contiene "name" en cualquier lugar</td><td><code>username</code>, <code>fullname_field</code>, <code>my_name</code></td></tr>
+</tbody></table>
+<div class="note"><b>Multi-clase:</b> <code>By.className()</code> solo acepta una clase, pero <code>contains()</code> maneja elementos con varias clases con naturalidad.</div>
+<pre><code>&lt;button class="btn btn-lg btn-primary"&gt;Submit&lt;/button&gt;
+<span class="cmt">// Ambas funcionan:</span>
+driver.findElement(By.xpath("//button[contains(@class, 'btn-primary')]"));
+driver.findElement(By.xpath("//button[contains(@class, 'btn-lg')]"));</code></pre>
+</article>
+
+<!-- ===== V5 ===== -->
+<article>
+<h2 id="v5"><span class="vid">Video #5</span> Método text() — buscar por texto</h2>
+<p><code>text()</code> selecciona el <strong>nodo de texto</strong> (contenido visible) de un elemento. Se usa para localizar por el texto mostrado en vez de por atributos.</p>
+<h3>Coincidencia exacta de texto</h3>
+<pre><code>//tagName[text()='texto exacto']</code></pre>
+<pre><code>driver.findElement(By.xpath("//button[text()='Submit']"));
+driver.findElement(By.xpath("//label[text()='Username']"));
+driver.findElement(By.xpath("//a[text()='Forgot Password?']"));</code></pre>
+<h3>Coincidencia parcial (text() + contains)</h3>
+<pre><code>driver.findElement(By.xpath("//a[contains(text(), 'Forgot')]"));
+driver.findElement(By.xpath("//h1[contains(text(), 'Welcome')]"));</code></pre>
+<div class="warn"><b>Limitación importante:</b> <code>text()</code> solo coincide con el <strong>nodo de texto directo</strong> del elemento. NO coincide con el texto dentro de elementos hijos.</div>
+<pre><code>&lt;p&gt;Click &lt;span&gt;here&lt;/span&gt; to continue&lt;/p&gt;
+
+<span class="cmt">// NO encuentra el &lt;p&gt; (su texto está dividido entre nodos e hijos)</span>
+driver.findElement(By.xpath("//p[text()='Click here to continue']"));  <span class="cmt">// falla</span>
+
+<span class="cmt">// Usa contains() sobre parte del texto directo:</span>
+driver.findElement(By.xpath("//p[contains(text(), 'Click')]"));  <span class="cmt">// funciona</span></code></pre>
+<h3>text() vs @attribute — cuándo usar cada uno</h3>
+<table><thead><tr><th>Situación</th><th>Usa</th></tr></thead><tbody>
+<tr><td>El elemento tiene <code>id</code> o <code>name</code> único</td><td>atributo <code>@id</code> / <code>@name</code></td></tr>
+<tr><td>Botón/enlace con texto visible único</td><td><code>text()</code></td></tr>
+<tr><td>Texto dinámico pero con patrón</td><td><code>contains(text(), 'parcial')</code></td></tr>
+<tr><td>Sin atributos y sin texto único</td><td>Ejes (videos #7–#11)</td></tr>
+</tbody></table>
+</article>
+
+<!-- ===== V6 ===== -->
+<article>
+<h2 id="v6"><span class="vid">Video #6</span> Operadores AND y OR</h2>
+<h3>Operador AND</h3>
+<p>Requiere que <strong>ambas condiciones</strong> sean verdaderas. Reduce resultados cuando un solo atributo no es suficientemente único.</p>
+<pre><code>//tagName[@attr1='val1' and @attr2='val2']</code></pre>
+<pre><code>driver.findElement(By.xpath("//input[@type='text' and @name='username']"));
+driver.findElement(By.xpath("//button[@class='submit-btn' and text()='Login']"));
+driver.findElement(By.xpath("//input[contains(@id, 'user') and @type='password']"));</code></pre>
+<h3>Operador OR</h3>
+<p>Coincide cuando <strong>cualquiera</strong> de las condiciones es verdadera. Útil cuando un elemento puede tener uno de varios valores posibles.</p>
+<pre><code>//tagName[@attr='val1' or @attr='val2']</code></pre>
+<pre><code>driver.findElement(By.xpath("//input[@type='text' or @type='email']"));
+driver.findElement(By.xpath("//button[text()='Login' or text()='Sign In']"));
+driver.findElements(By.xpath("//div[@class='error' or @class='warning']"));</code></pre>
+<h3>Combinar AND + OR</h3>
+<p>Usa paréntesis para controlar la precedencia:</p>
+<pre><code><span class="cmt">// (type es text O type es email) Y name contiene 'user'</span>
+driver.findElement(By.xpath(
+    "//input[(@type='text' or @type='email') and contains(@name, 'user')]"
+));</code></pre>
+<table><thead><tr><th>Operador</th><th>Condición</th><th>Caso de uso</th></tr></thead><tbody>
+<tr><td><code>and</code></td><td>Ambas deben coincidir</td><td>Hacer el selector más específico</td></tr>
+<tr><td><code>or</code></td><td>Cualquiera puede coincidir</td><td>Manejar estados/valores alternativos</td></tr>
+</tbody></table>
+</article>
+
+<!-- ===== V7 ===== -->
+<article>
+<h2 id="v7"><span class="vid">Video #7</span> Ejes: parent, child, self</h2>
+<h3>¿Qué son los ejes (axes)?</h3>
+<p>Los ejes definen <strong>relaciones direccionales</strong> entre nodos del árbol DOM. Permiten navegar a elementos relativos a uno conocido — incluso cuando el objetivo no tiene atributos únicos.</p>
+<pre><code>//nodoInicial/nombreEje::pruebaNodo</code></pre>
+
+<h3>Eje <code>self::</code></h3>
+<p>Se refiere al nodo actual. Rara vez se usa solo, pero ayuda a confirmar el tipo de elemento.</p>
+<pre><code>driver.findElement(By.xpath("//input[@id='username']/self::input"));
+driver.findElement(By.xpath("//input[@id='username']/self::*"));</code></pre>
+
+<h3>Eje <code>child::</code></h3>
+<p>Selecciona los <strong>hijos directos</strong>. Equivale a usar <code>/</code> sin palabra clave de eje.</p>
+<pre><code>driver.findElements(By.xpath("//form[@id='loginForm']/child::input"));
+driver.findElements(By.xpath("//form[@id='loginForm']/input"));   <span class="cmt">// equivalente</span>
+driver.findElements(By.xpath("//form/child::*"));                 <span class="cmt">// cualquier hijo</span></code></pre>
+
+<h3>Eje <code>parent::</code></h3>
+<p>Sube <strong>un nivel</strong> al elemento padre.</p>
+<pre><code>driver.findElement(By.xpath("//input[@id='username']/parent::div"));
+driver.findElement(By.xpath("//input[@name='password']/parent::form"));
+driver.findElement(By.xpath("//input[@id='username']/parent::*"));  <span class="cmt">// cualquier tag</span></code></pre>
+
+<h3>Mapa de navegación del DOM (videos #7–#11)</h3>
+<div class="ascii">         ancestor
+            ↑
+   [abuelo]
+      ↑  parent
+   [padre]
+      ↑
+   [SELF] ←→ preceding-sibling  |  following-sibling
+      ↓
+   [hijo] ←  child
+      ↓
+  [nieto]
+      ↓
+  descendant</div>
+<a class="try" href="index.html#axes">▶ Practica los ejes en el Laboratorio</a>
+</article>
+
+<!-- ===== V8 ===== -->
+<article>
+<h2 id="v8"><span class="vid">Video #8</span> descendant, descendant-or-self</h2>
+<h3>Eje <code>descendant::</code></h3>
+<p>Selecciona <strong>todos los elementos anidados</strong> dentro del nodo actual — hijos, nietos, etc., a cualquier profundidad.</p>
+<pre><code>driver.findElements(By.xpath("//form[@id='loginForm']/descendant::input"));
+driver.findElements(By.xpath("//nav/descendant::a"));
+driver.findElements(By.xpath("//form[@id='loginForm']//input"));  <span class="cmt">// abreviatura con //</span></code></pre>
+<div class="note"><code>/descendant::</code> equivale a <code>//</code> dentro de una ruta:<br><code>//form/descendant::input</code> ≡ <code>//form//input</code></div>
+
+<h3>Eje <code>descendant-or-self::</code></h3>
+<p>Selecciona el <strong>nodo actual Y todos sus descendientes</strong>. De hecho, el <code>//</code> al inicio de cualquier XPath es abreviatura de <code>/descendant-or-self::node()/</code>.</p>
+<pre><code>driver.findElements(By.xpath("//div[@id='content']/descendant-or-self::div"));
+driver.findElements(By.xpath("//form[@id='loginForm']/descendant-or-self::*"));</code></pre>
+
+<h3>descendant vs child</h3>
+<table><thead><tr><th>Eje</th><th>Profundidad</th><th>Úsalo cuando</th></tr></thead><tbody>
+<tr><td><code>child::</code></td><td>Solo hijos directos (1 nivel)</td><td>La estructura es plana y conocida</td></tr>
+<tr><td><code>descendant::</code></td><td>Todos los niveles anidados</td><td>El elemento está profundamente anidado o la profundidad varía</td></tr>
+</tbody></table>
+</article>
+
+<!-- ===== V9 ===== -->
+<article>
+<h2 id="v9"><span class="vid">Video #9</span> ancestor, ancestor-or-self</h2>
+<h3>Eje <code>ancestor::</code></h3>
+<p>Selecciona <strong>todos los elementos padres hacia arriba</strong> en el árbol — padre, abuelo, bisabuelo, etc.</p>
+<pre><code>driver.findElement(By.xpath("//input[@id='username']/ancestor::form"));
+driver.findElement(By.xpath("//input[@id='username']/ancestor::div"));
+driver.findElement(By.xpath("//td[text()='John']/ancestor::table"));</code></pre>
+
+<h3>Eje <code>ancestor-or-self::</code></h3>
+<pre><code>driver.findElements(By.xpath("//input[@id='username']/ancestor-or-self::*"));
+driver.findElement(By.xpath("//input[@id='username']/ancestor-or-self::div[@class='form-group']"));</code></pre>
+
+<h3>Escenario práctico — selección de fila en tabla</h3>
+<p>Patrón común: conoces el texto de una celda pero necesitas la fila completa o un botón de la misma fila.</p>
+<pre><code>&lt;table&gt;
+  &lt;tr&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;Smith&lt;/td&gt;&lt;td&gt;&lt;button&gt;Edit&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;Jane&lt;/td&gt;&lt;td&gt;Doe&lt;/td&gt;&lt;td&gt;&lt;button&gt;Edit&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+<pre><code><span class="cmt">// Fila &lt;tr&gt; cuya primera celda dice "John"</span>
+driver.findElement(By.xpath("//td[text()='John']/ancestor::tr"));
+<span class="cmt">// Botón Edit en la fila de John</span>
+driver.findElement(By.xpath("//td[text()='John']/ancestor::tr//button[text()='Edit']"));</code></pre>
+
+<table><thead><tr><th>Eje</th><th>Niveles</th><th>Úsalo cuando</th></tr></thead><tbody>
+<tr><td><code>parent::</code></td><td>Exactamente 1 nivel arriba</td><td>Conoces el tag del padre inmediato</td></tr>
+<tr><td><code>ancestor::</code></td><td>Cualquier número de niveles</td><td>El elemento está muy anidado y la profundidad varía</td></tr>
+</tbody></table>
+</article>
+
+<!-- ===== V10 ===== -->
+<article>
+<h2 id="v10"><span class="vid">Video #10</span> following, following-sibling</h2>
+<h3>Eje <code>following-sibling::</code></h3>
+<p>Selecciona los hermanos (mismo padre, mismo nivel) que aparecen <strong>después</strong> del nodo actual.</p>
+<pre><code>driver.findElements(By.xpath("//li[text()='Item 2']/following-sibling::li"));
+driver.findElement(By.xpath("//label[text()='Username']/following-sibling::input"));
+driver.findElement(By.xpath("//label[text()='Email']/following-sibling::*[1]"));</code></pre>
+
+<h3>Eje <code>following::</code></h3>
+<p>Selecciona <strong>todos los elementos posteriores</strong> en orden de documento — incluso de ramas distintas del DOM, no solo hermanos.</p>
+<pre><code>driver.findElements(By.xpath("//h1/following::p"));
+driver.findElement(By.xpath("//h2[text()='Contact Info']/following::input[1]"));</code></pre>
+
+<table><thead><tr><th>Eje</th><th>Alcance</th><th>Úsalo cuando</th></tr></thead><tbody>
+<tr><td><code>following-sibling::</code></td><td>Mismo padre y nivel, después</td><td>Son hermanos en el mismo contenedor</td></tr>
+<tr><td><code>following::</code></td><td>Cualquier lugar posterior</td><td>No se puede asumir relación de hermanos</td></tr>
+</tbody></table>
+
+<h3>Caso común — etiqueta → input</h3>
+<pre><code>&lt;div class="form-group"&gt;
+  &lt;label&gt;Password&lt;/label&gt;
+  &lt;input type="password" id="password" /&gt;
+&lt;/div&gt;
+
+driver.findElement(By.xpath("//label[text()='Password']/following-sibling::input")).sendKeys("secret123");</code></pre>
+</article>
+
+<!-- ===== V11 ===== -->
+<article>
+<h2 id="v11"><span class="vid">Video #11</span> preceding, preceding-sibling</h2>
+<h3>Eje <code>preceding-sibling::</code></h3>
+<p>Selecciona los hermanos (mismo padre, mismo nivel) que aparecen <strong>antes</strong> del nodo actual.</p>
+<pre><code>driver.findElements(By.xpath("//li[text()='Item 3']/preceding-sibling::li"));
+driver.findElement(By.xpath("//input[@id='password']/preceding-sibling::label"));
+driver.findElement(By.xpath("//input[@id='email']/preceding-sibling::*[1]"));</code></pre>
+
+<h3>Eje <code>preceding::</code></h3>
+<pre><code>driver.findElements(By.xpath("//footer/preceding::p"));
+driver.findElements(By.xpath("//h2[text()='Shipping Info']/preceding::input"));</code></pre>
+
+<div class="note"><b>Selección por índice con ejes:</b> usa <code>[1]</code> para el más cercano (los ejes <code>preceding</code> devuelven nodos en orden inverso).<br><code>//input[@id='password']/preceding-sibling::label[1]</code></div>
+
+<h3>Resumen completo de ejes</h3>
+<table><thead><tr><th>Eje</th><th>Dirección</th><th>Nivel</th></tr></thead><tbody>
+<tr><td><code>self::</code></td><td>Nodo actual</td><td>Mismo</td></tr>
+<tr><td><code>child::</code></td><td>Abajo</td><td>1 nivel</td></tr>
+<tr><td><code>descendant::</code></td><td>Abajo</td><td>Todos</td></tr>
+<tr><td><code>descendant-or-self::</code></td><td>Abajo</td><td>Actual + todos</td></tr>
+<tr><td><code>parent::</code></td><td>Arriba</td><td>1 nivel</td></tr>
+<tr><td><code>ancestor::</code></td><td>Arriba</td><td>Todos</td></tr>
+<tr><td><code>ancestor-or-self::</code></td><td>Arriba</td><td>Actual + todos</td></tr>
+<tr><td><code>following-sibling::</code></td><td>Adelante</td><td>Mismo nivel (mismo padre)</td></tr>
+<tr><td><code>following::</code></td><td>Adelante</td><td>Cualquier nivel</td></tr>
+<tr><td><code>preceding-sibling::</code></td><td>Atrás</td><td>Mismo nivel (mismo padre)</td></tr>
+<tr><td><code>preceding::</code></td><td>Atrás</td><td>Cualquier nivel</td></tr>
+</tbody></table>
+
+<h3>Ejemplo completo de tabla</h3>
+<pre><code>&lt;table id="users"&gt;
+  &lt;tr id="row1"&gt;&lt;td&gt;Alice&lt;/td&gt;&lt;td&gt;Admin&lt;/td&gt;&lt;td&gt;&lt;button&gt;Delete&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr id="row2"&gt;&lt;td&gt;Bob&lt;/td&gt;  &lt;td&gt;User&lt;/td&gt; &lt;td&gt;&lt;button&gt;Delete&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr id="row3"&gt;&lt;td&gt;Carol&lt;/td&gt;&lt;td&gt;User&lt;/td&gt; &lt;td&gt;&lt;button&gt;Delete&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+<pre><code><span class="cmt">// Click en Delete de Bob</span>
+driver.findElement(By.xpath("//td[text()='Bob']/following-sibling::td/button[text()='Delete']")).click();
+<span class="cmt">// Filas después de Alice</span>
+driver.findElements(By.xpath("//tr[@id='row1']/following-sibling::tr"));
+<span class="cmt">// Filas antes de Carol</span>
+driver.findElements(By.xpath("//tr[@id='row3']/preceding-sibling::tr"));
+<span class="cmt">// Celda de rol (2º td) en la fila de Bob → "User"</span>
+driver.findElement(By.xpath("//td[text()='Bob']/following-sibling::td[1]")).getText();</code></pre>
+</article>
+
+<!-- ===== RESUMEN ===== -->
+<article>
+<h2 id="resumen"><span class="vid">Resumen</span> Referencia rápida</h2>
+<table><thead><tr><th>Video</th><th>Tema</th><th>Idea clave</th></tr></thead><tbody>
+<tr><td>#1</td><td>Intro y sintaxis</td><td><code>//tagName[@attribute='value']</code>; <code>//</code> busca en todo el documento</td></tr>
+<tr><td>#2</td><td>Relativo vs absoluto</td><td>Usa siempre relativo (<code>//</code>); el absoluto es frágil</td></tr>
+<tr><td>#3</td><td>starts-with()</td><td><code>//input[starts-with(@id,'prefix')]</code>; IDs dinámicos con prefijo estable</td></tr>
+<tr><td>#4</td><td>contains()</td><td><code>//input[contains(@class,'btn')]</code>; subcadena en cualquier posición</td></tr>
+<tr><td>#5</td><td>text()</td><td><code>//button[text()='Submit']</code>; parcial con <code>contains(text(),'…')</code></td></tr>
+<tr><td>#6</td><td>AND / OR</td><td><code>[@a='x' and @b='y']</code> acota; <code>[@a='x' or @a='y']</code> amplía</td></tr>
+<tr><td>#7</td><td>parent, child, self</td><td><code>parent::</code> sube 1; <code>child::</code>=hijos directos=<code>/</code>; <code>self::</code>=actual</td></tr>
+<tr><td>#8</td><td>descendant</td><td><code>descendant::</code>=todos los niveles=<code>//</code></td></tr>
+<tr><td>#9</td><td>ancestor</td><td><code>ancestor::</code> sube todos; útil para hallar la fila desde una celda</td></tr>
+<tr><td>#10</td><td>following</td><td><code>following-sibling::</code>=mismo nivel después; <code>following::</code>=cualquier lugar después</td></tr>
+<tr><td>#11</td><td>preceding</td><td><code>preceding-sibling::</code>=mismo nivel antes; <code>preceding::</code>=cualquier lugar antes</td></tr>
+</tbody></table>
+</article>
+
+<!-- ===== CHEAT SHEET ===== -->
+<article>
+<h2 id="cheatsheet"><span class="vid">Cheat Sheet</span> Cheatsheet XPath</h2>
+<h3>Expresiones núcleo</h3>
+<pre><code>//tagName                       <span class="cmt">todos los elementos con ese tag</span>
+//tagName[@attr='value']        <span class="cmt">por atributo</span>
+//*[@id='value']                <span class="cmt">cualquier tag por id</span>
+//tagName[1]                    <span class="cmt">primer elemento coincidente</span>
+//tagName[last()]               <span class="cmt">último elemento</span>
+//tagName[position()=2]         <span class="cmt">segundo elemento</span></code></pre>
+<h3>Funciones</h3>
+<pre><code>//input[starts-with(@id,'user')]      <span class="cmt">atributo empieza con prefijo</span>
+//input[contains(@class,'btn')]       <span class="cmt">atributo contiene subcadena</span>
+//button[text()='Submit']             <span class="cmt">texto exacto</span>
+//a[contains(text(),'Sign')]          <span class="cmt">texto contiene</span>
+//input[normalize-space(@value)='x']  <span class="cmt">ignora espacios al inicio/fin</span></code></pre>
+<h3>Operadores</h3>
+<pre><code>//input[@type='text' and @name='q']     <span class="cmt">ambas condiciones</span>
+//input[@type='text' or @type='email']  <span class="cmt">cualquiera</span>
+//input[@type!='hidden']                <span class="cmt">distinto de</span></code></pre>
+<h3>Ejes</h3>
+<pre><code>//input[@id='x']/parent::div          <span class="cmt">padre</span>
+//form/child::input                   <span class="cmt">hijos directos</span>
+//form//input                         <span class="cmt">descendientes (cualquier nivel)</span>
+//input[@id='x']/ancestor::form       <span class="cmt">ancestro form más cercano</span>
+//label[text()='X']/following-sibling::input   <span class="cmt">siguiente hermano input</span>
+//input[@id='x']/preceding-sibling::label      <span class="cmt">hermano anterior label</span>
+//h2[text()='X']/following::input[1]  <span class="cmt">primer input después del h2</span>
+//footer/preceding::p                 <span class="cmt">todos los p antes del footer</span></code></pre>
+<h3>En Selenium (Java)</h3>
+<pre><code>WebElement el = driver.findElement(By.xpath("//input[@id='username']"));
+List&lt;WebElement&gt; els = driver.findElements(By.xpath("//li[contains(@class,'item')]"));
+boolean existe = !driver.findElements(By.xpath("//div[@id='popup']")).isEmpty();</code></pre>
+<a class="try" href="index.html#tester">▶ Lleva cualquier expresión al Tester del Laboratorio</a>
+</article>
+
+</main>
+
+<footer>
+  XPATH FORGE · Wiki basada en tu guía de estudio de Selenium (videos #1–11).<br>
+  <span class="badge">100% estático</span> <span class="badge">copia código con 1 clic</span> <span class="badge">vinculado al Laboratorio</span>
+</footer>
+
+<script>
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawerOverlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+/* botón copiar en cada bloque de código */
+document.querySelectorAll('pre').forEach(pre=>{
+  const btn=document.createElement('button');
+  btn.className='copy';btn.textContent='copiar';
+  btn.addEventListener('click',()=>{
+    const code=pre.querySelector('code')||pre;
+    navigator.clipboard.writeText(code.innerText).then(()=>{
+      btn.textContent='✓ copiado';btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='copiar';btn.classList.remove('done');},1500);
+    });
+  });
+  pre.appendChild(btn);
+});
+</script>
+</body>
+</html>
