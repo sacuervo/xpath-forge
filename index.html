@@ -501,13 +501,13 @@ document.getElementById('xpathInput').addEventListener('keydown',e=>{if(e.key===
 
 /* ---------- DYNAMIC IDs ---------- */
 function rand(){return Math.floor(1000+Math.random()*9000);}
-function regenIds(){
+function regenIds(showMsg){
   document.querySelector('#dynamic-id input[type=email]').id='email_'+rand();
   document.querySelector('#dynamic-id input[type=tel]').id='phone_'+rand();
   document.querySelector('#dynamic-id button.dyn').id='save_'+rand();
-  showToast('IDs regenerados — ¡tu XPath literal ahora falla!');
+  if(showMsg!==false)showToast('IDs regenerados — ¡tu XPath literal ahora falla!');
 }
-regenIds();
+regenIds(false);
 
 /* ---------- FORM ---------- */
 function submitForm(e){e.preventDefault();
