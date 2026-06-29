@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ejercicios Avanzados — XPath Forge</title>
+<style>
+  :root{
+    --bg:#15171a;--bg-2:#1d2024;--panel:#23272c;--panel-2:#2b3036;--line:#3a4047;--steel:#7d868f;
+    --text:#e6e8ea;--muted:#9aa3ac;--amber:#ff8a1e;--amber-2:#ffb04d;--ember:#e24b1a;--ok:#43b581;--bad:#e25555;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;--sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,#15171a 0%,#13151800 200px),repeating-linear-gradient(45deg,#16181b 0 12px,#15171a 12px 24px);
+    color:var(--text);font-family:var(--sans);line-height:1.6}
+  a{color:var(--amber-2);text-decoration:none}
+  code,kbd,pre{font-family:var(--mono)}
+  header.site{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#101214,#16191d);border-bottom:3px solid var(--ember);box-shadow:0 6px 20px #0008}
+  .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:14px 22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px}
+  .logo{width:36px;height:36px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,var(--ember) 0 7px,#8a1f08 7px 14px);
+    box-shadow:inset 0 0 0 2px #0006,0 0 14px #e24b1a66;display:grid;place-items:center;color:#1a1a1a;font-weight:900}
+  nav.top{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav.top a{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;border-radius:5px;border:1px solid transparent}
+  nav.top a:hover{color:var(--text);background:#ffffff0d}
+  nav.top a.active{color:var(--ember);border-color:var(--ember);background:#e24b1a18}
+  .hamb{font-size:20px;line-height:1;padding:8px 13px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--text)}
+  .hamb:hover{border-color:var(--ember);color:var(--amber-2)}
+  .drawer-overlay{position:fixed;inset:0;background:#000a;z-index:60;opacity:0;visibility:hidden;transition:.25s}
+  .drawer-overlay.open{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:320px;max-width:85vw;z-index:70;
+    background:linear-gradient(180deg,#101214,#1a1d21);border-right:3px solid var(--ember);
+    transform:translateX(-100%);transition:transform .28s ease;box-shadow:6px 0 30px #000b;overflow-y:auto}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;font-weight:800;letter-spacing:.5px;color:var(--ember);border-bottom:1px solid var(--line);text-transform:uppercase;font-size:13px}
+  .drawer-head button{background:none;border:none;color:var(--muted);font-size:20px;padding:0 4px;cursor:pointer}
+  .drawer-head button:hover{color:var(--ember)}
+  .drawer-nav{display:flex;flex-direction:column;padding:10px}
+  .drawer-nav a{color:var(--muted);font-size:14px;font-weight:600;padding:10px 12px;border-radius:6px;border-left:3px solid transparent}
+  .drawer-nav a:hover{color:var(--text);background:#ffffff0d;border-left-color:var(--ember)}
+  .drawer-nav .grp{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.7px;padding:14px 12px 4px;font-weight:700}
+  .hero{max-width:1180px;margin:0 auto;padding:46px 22px 18px}
+  .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px;letter-spacing:-1px;line-height:1.05}
+  .hero h1 span{color:var(--ember)}
+  .hero p{color:var(--muted);max-width:740px;font-size:17px}
+  main{max-width:900px;margin:0 auto;padding:10px 22px 90px}
+  article{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-left:4px solid var(--ember);
+    border-radius:10px;padding:18px 26px 22px;margin:22px 0;box-shadow:0 4px 18px #0006}
+  article > h2{font-size:19px;margin:4px 0 4px;display:flex;align-items:center;gap:10px;scroll-margin-top:84px}
+  .lvl{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+  .lvl.med{color:var(--amber-2);background:#ff8a1e14}
+  .lvl.hard{color:var(--ember);background:#e24b1a18}
+  .prompt{font-size:15.5px;margin:10px 0}
+  .prompt b{color:#fff}
+  p{margin:10px 0} .muted{color:var(--muted)} strong{color:#fff}
+  pre{position:relative;background:#0d0f11;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font-size:13px;line-height:1.5;margin:12px 0}
+  pre code{color:#dfe6ee} pre .cmt{color:#6f7a85}
+  :not(pre)>code{background:#0d0f11;border:1px solid var(--line);color:var(--amber-2);padding:1.5px 6px;border-radius:5px;font-size:13px}
+  .copy{position:absolute;top:8px;right:8px;font-family:var(--sans);font-size:11px;font-weight:700;cursor:pointer;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:4px 9px;border-radius:5px}
+  .copy:hover{border-color:var(--ember);color:var(--amber-2)} .copy.done{color:var(--ok);border-color:var(--ok)}
+  details.reto{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:2px 16px;margin:12px 0 4px}
+  details.reto summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;color:var(--amber-2)}
+  details.reto summary::-webkit-details-marker{display:none}
+  details.reto summary::before{content:"▸ Ver solución y trasfondo";color:var(--ember)}
+  details.reto[open] summary{color:var(--muted);font-size:12px}
+  details.reto[open] summary::before{content:"▾ Ocultar"}
+  .sol{font-family:var(--mono);font-size:14px;color:var(--ok);background:#0c1a12;border-left:3px solid var(--ok);padding:11px 13px;border-radius:6px;margin:6px 0 14px;word-break:break-all}
+  .sol .lbl,.trasfondo .lbl{display:block;font-family:var(--sans);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+  .sol .lbl{color:var(--ok)}
+  .trasfondo{background:#0d0f11;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+  .trasfondo .lbl{color:var(--amber-2)} .trasfondo b{color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  thead th{background:#0d0f11;color:var(--amber-2)}
+  footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:30px 22px;font-size:13px;max-width:1180px;margin:0 auto}
+  .badge{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);color:var(--steel);padding:2px 7px;border-radius:5px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <button class="hamb" onclick="toggleDrawer()" aria-label="Abrir índice">☰</button>
+    <div class="brand"><div class="logo">⚡</div> XPATH&nbsp;FORGE</div>
+    <nav class="top">
+      <a href="index.html">Laboratorio</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="ejercicios.html">Guiados</a>
+      <a href="avanzados.html" class="active">Avanzados</a>
+    </nav>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Índice de ejercicios avanzados">
+  <div class="drawer-head"><span>🔥 Ejercicios avanzados</span><button onclick="closeDrawer()" aria-label="Cerrar">✕</button></div>
+  <nav class="drawer-nav">
+    <a href="#intro" onclick="closeDrawer()">Cómo trabajarlos</a>
+    <span class="grp">Retos</span>
+    <a href="#a1" onclick="closeDrawer()">A1 · Texto → fila → botón</a>
+    <a href="#a2" onclick="closeDrawer()">A2 · last() y el paréntesis</a>
+    <a href="#a3" onclick="closeDrawer()">A3 · Clase + atributo dinámico</a>
+    <a href="#a4" onclick="closeDrawer()">A4 · following entre ramas</a>
+    <a href="#a5" onclick="closeDrawer()">A5 · Celda hermana por índice</a>
+    <a href="#a6" onclick="closeDrawer()">A6 · or para etiquetas variables</a>
+    <a href="#a7" onclick="closeDrawer()">A7 · text() vs . (punto)</a>
+    <a href="#a8" onclick="closeDrawer()">A8 · not() y presencia</a>
+    <a href="#a9" onclick="closeDrawer()">A9 · Aritmética de posición</a>
+    <a href="#a10" onclick="closeDrawer()">A10 · Subir y bajar ejes</a>
+    <span class="grp">Ir a</span>
+    <a href="ejercicios.html">🧭 Guiados</a>
+    <a href="wiki.html">📖 Wiki</a>
+    <a href="index.html">🧪 Laboratorio</a>
+  </nav>
+</aside>
+
+<div class="hero" id="intro">
+  <h1>Ejercicios <span>avanzados</span></h1>
+  <p>Aquí los conceptos se combinan. Cada reto plantea un escenario realista; intenta resolverlo <strong>antes</strong> de abrir el desplegable. Dentro encontrarás la solución <em>y</em> un <strong>trasfondo teórico</strong> que explica por qué funciona y qué trampa evita — eso es lo que separa copiar un XPath de entenderlo.</p>
+  <div class="trasfondo" style="margin-top:14px">
+    <span class="lbl">Antes de empezar</span>
+    Repasa la <a href="wiki.html">Wiki</a> y los <a href="ejercicios.html">Guiados</a> si algún reto te bloquea. Valida tus intentos en el <a href="index.html#tester">Tester del Laboratorio</a>.
+  </div>
+</div>
+
+<main>
+
+<!-- A1 -->
+<article>
+<h2 id="a1"><span class="lvl med">NIVEL · medio</span> A1 — Del texto a la acción en la misma fila</h2>
+<pre><code>&lt;table id="clientes"&gt;
+  &lt;tr&gt;&lt;td&gt;Ana&lt;/td&gt;&lt;td&gt;ana@gmail.com&lt;/td&gt;&lt;td&gt;&lt;button&gt;Eliminar&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;Luis&lt;/td&gt;&lt;td&gt;luis@outlook.com&lt;/td&gt;&lt;td&gt;&lt;button&gt;Eliminar&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> haz clic en el botón <b>Eliminar</b> de la fila cuyo correo sea de <b>gmail</b>, sin depender del orden de las filas.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//td[contains(text(),'@gmail')]/ancestor::tr//button[text()='Eliminar']</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  El patrón es <b>ancla → sube → baja</b>. Anclas en el dato único (el correo) con <code>contains()</code> porque solo conoces un fragmento. Subes con <code>ancestor::tr</code> hasta la fila completa, sin importar cuántos contenedores haya en medio. Y vuelves a bajar con <code>//button</code> (descendant) para quedarte en esa misma fila. Es el caso de uso clásico donde CSS no alcanza: <b>CSS no puede navegar hacia arriba</b>, XPath sí.</div>
+</details>
+</article>
+
+<!-- A2 -->
+<article>
+<h2 id="a2"><span class="lvl med">NIVEL · medio</span> A2 — El último input… y por qué el paréntesis importa</h2>
+<pre><code>&lt;form id="f"&gt;
+  &lt;input type="text" /&gt;
+  &lt;input type="text" /&gt;
+  &lt;input type="submit" /&gt;
+&lt;/form&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> selecciona el <b>último</b> input del formulario (el de submit).</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>(//form[@id='f']//input)[last()]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  La trampa: <code>//form[@id='f']//input[last()]</code> <b>no</b> significa "el último input del formulario". El predicado <code>[last()]</code> se evalúa <b>por cada padre</b>, devolviendo el último input dentro de cada contenedor. Para obtener el último del <b>conjunto completo</b> debes agrupar primero la lista con paréntesis y luego indexar: <code>(...)[last()]</code>. Misma idea para <code>(...)[1]</code> = el primero global. Entender el orden de evaluación de predicados vs. agrupación es clave en XPath.</div>
+</details>
+</article>
+
+<!-- A3 -->
+<article>
+<h2 id="a3"><span class="lvl med">NIVEL · medio</span> A3 — Multi-clase + atributo parcialmente dinámico</h2>
+<pre><code>&lt;button class="ui-btn ui-btn-primary state-active"
+        data-action="save_4821"&gt;Guardar&lt;/button&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> localiza el botón Guardar de forma robusta: tiene varias clases y un <code>data-action</code> cuyo sufijo numérico cambia en cada render.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//button[contains(@class,'ui-btn-primary') and starts-with(@data-action,'save_')]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  Dos problemas combinados. (1) <b>Multi-clase:</b> la igualdad <code>@class='ui-btn-primary'</code> falla porque el atributo entero es la cadena <code>"ui-btn ui-btn-primary state-active"</code>; <code>contains(@class,'ui-btn-primary')</code> busca la clase como subcadena. (2) <b>Atributo dinámico:</b> <code>starts-with(@data-action,'save_')</code> ignora el número volátil. Unimos ambas con <code>and</code> para máxima estabilidad. Atajo mental: <b>usa la igualdad solo cuando el valor completo es fijo y único.</b></div>
+</details>
+</article>
+
+<!-- A4 -->
+<article>
+<h2 id="a4"><span class="lvl hard">NIVEL · difícil</span> A4 — <code>following</code> cuando el objetivo está en otra rama</h2>
+<pre><code>&lt;h2&gt;Datos de envío&lt;/h2&gt;
+&lt;div class="info"&gt;&lt;p&gt;Completa los campos&lt;/p&gt;&lt;/div&gt;
+&lt;section&gt;&lt;input id="direccion" type="text" /&gt;&lt;/section&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> selecciona el <b>primer input que aparezca después</b> del título "Datos de envío", aunque esté en un contenedor distinto.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//h2[text()='Datos de envío']/following::input[1]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  Aquí <code>following-sibling::</code> <b>no</b> sirve: el <code>&lt;input&gt;</code> no es hermano del <code>&lt;h2&gt;</code> (viven en padres distintos). El eje <code>following::</code> es más amplio: selecciona <b>cualquier</b> nodo que aparezca después en <b>orden de documento</b>, cruzando ramas. El índice <code>[1]</code> toma el primero de esa secuencia. Regla: <b>following-sibling para hermanos; following cuando la relación de hermandad no se puede garantizar.</b></div>
+</details>
+</article>
+
+<!-- A5 -->
+<article>
+<h2 id="a5"><span class="lvl med">NIVEL · medio</span> A5 — La celda hermana por índice</h2>
+<pre><code>&lt;tr&gt;&lt;td&gt;Bob&lt;/td&gt;&lt;td&gt;User&lt;/td&gt;&lt;td&gt;Activo&lt;/td&gt;&lt;/tr&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> obtén el <b>rol</b> (segunda columna) de la fila cuyo nombre es "Bob", partiendo de la celda del nombre.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//td[text()='Bob']/following-sibling::td[1]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  Desde la celda "Bob", sus <code>following-sibling::td</code> son las celdas a su derecha. <code>[1]</code> toma la inmediatamente siguiente (el rol). Si quisieras la tercera columna usarías <code>[2]</code>. Este patrón es más legible que contar <code>td</code> desde el inicio con <code>td[2]</code> cuando partes de un dato conocido en la fila. <b>El índice en following-sibling cuenta desde el nodo ancla hacia adelante</b>, no desde el inicio del padre.</div>
+</details>
+</article>
+
+<!-- A6 -->
+<article>
+<h2 id="a6"><span class="lvl med">NIVEL · medio</span> A6 — Una etiqueta que puede tener dos textos</h2>
+<pre><code>&lt;!-- según el idioma/estado, el botón dice una u otra cosa --&gt;
+&lt;button class="cta"&gt;Iniciar sesión&lt;/button&gt;
+&lt;!-- o bien --&gt;
+&lt;button class="cta"&gt;Entrar&lt;/button&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> escribe un único XPath que localice el botón sin importar cuál de los dos textos muestre.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//button[text()='Iniciar sesión' or text()='Entrar']</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  <code>or</code> <b>amplía</b> el conjunto: basta con que se cumpla una condición. Es la herramienta para estados alternativos o textos localizados. Alternativa más laxa: <code>//button[contains(text(),'sesión') or contains(text(),'Entrar')]</code>. Compara con <code>and</code>, que <b>acota</b> exigiendo todo a la vez. <b>Diseña el predicado según quieras abrir (or) o cerrar (and) el filtro.</b></div>
+</details>
+</article>
+
+<!-- A7 -->
+<article>
+<h2 id="a7"><span class="lvl hard">NIVEL · difícil</span> A7 — <code>text()</code> contra <code>.</code>: texto partido por un hijo</h2>
+<pre><code>&lt;p&gt;Haz clic &lt;a href="/next"&gt;aquí&lt;/a&gt; para continuar&lt;/p&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> selecciona el <code>&lt;p&gt;</code> que contiene la palabra "continuar". Cuidado: la frase está partida por un enlace en medio.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//p[contains(.,'continuar')]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  El <code>&lt;p&gt;</code> tiene <b>tres</b> nodos: el texto <code>"Haz clic "</code>, el elemento <code>&lt;a&gt;</code>, y el texto <code>" para continuar"</code>. En XPath 1.0, <code>contains(text(),'continuar')</code> evalúa <b>solo el primer nodo de texto</b> (<code>"Haz clic "</code>) y falla. El punto <code>.</code> representa el <b>valor de cadena del nodo de contexto</b>, que concatena todo el texto descendiente: <code>"Haz clic aquí para continuar"</code>. Por eso <code>contains(.,'continuar')</code> sí funciona. <b>Cuando el texto puede estar fragmentado por hijos, usa <code>.</code> en lugar de <code>text()</code>.</b></div>
+</details>
+</article>
+
+<!-- A8 -->
+<article>
+<h2 id="a8"><span class="lvl med">NIVEL · medio</span> A8 — El checkbox que NO está marcado</h2>
+<pre><code>&lt;input type="checkbox" name="terminos" checked /&gt;
+&lt;input type="checkbox" name="promos" /&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> selecciona únicamente el checkbox que <b>no</b> tiene el atributo <code>checked</code>.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//input[@type='checkbox' and not(@checked)]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  <code>not()</code> invierte una condición booleana. <code>@checked</code> a secas comprueba la <b>presencia</b> del atributo (sin importar su valor); <code>not(@checked)</code> es verdadero cuando el atributo falta. Lo combinamos con <code>@type='checkbox'</code> para no atrapar otros inputs. Nota práctica: <code>checked</code> en el HTML inicial refleja el estado por defecto; el estado <b>en vivo</b> tras un clic del usuario se consulta mejor con la API de Selenium (<code>isSelected()</code>), no con el XPath.</div>
+</details>
+</article>
+
+<!-- A9 -->
+<article>
+<h2 id="a9"><span class="lvl med">NIVEL · medio</span> A9 — Aritmética de posición: el penúltimo</h2>
+<pre><code>&lt;ul id="menu"&gt;
+  &lt;li&gt;Inicio&lt;/li&gt;&lt;li&gt;Servicios&lt;/li&gt;
+  &lt;li&gt;Precios&lt;/li&gt;&lt;li&gt;Contacto&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> selecciona el <b>penúltimo</b> elemento de la lista (aquí "Precios"), sin contar a mano.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//ul[@id='menu']/li[last()-1]</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  <code>last()</code> devuelve el tamaño del conjunto de hermanos en ese contexto; restarle 1 da el penúltimo. XPath permite expresiones aritméticas dentro del índice: <code>[last()-2]</code>, <code>[position()&gt;2]</code>, <code>[position() mod 2=0]</code> (pares), etc. Esto hace que tus selectores sean <b>independientes del número de elementos</b>, ideal para listas que crecen o menguan dinámicamente.</div>
+</details>
+</article>
+
+<!-- A10 -->
+<article>
+<h2 id="a10"><span class="lvl hard">NIVEL · difícil</span> A10 — Subir con ancestor y bajar a un hermano del ancestro</h2>
+<pre><code>&lt;section&gt;
+  &lt;h3&gt;Facturación&lt;/h3&gt;
+  &lt;div class="card"&gt;
+    &lt;span&gt;Total: $120&lt;/span&gt;
+    &lt;button id="pay"&gt;Pagar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+<p class="prompt"><b>Reto:</b> desde el botón <code>#pay</code>, obtén el título <b>"Facturación"</b> de su sección.</p>
+<details class="reto"><summary></summary>
+  <div class="sol"><span class="lbl">Solución</span>//button[@id='pay']/ancestor::section//h3</div>
+  <div class="trasfondo"><span class="lbl">Trasfondo teórico</span>
+  El <code>&lt;h3&gt;</code> no es ancestro ni hermano directo del botón: es hijo de un ancestro común (la <code>&lt;section&gt;</code>). La estrategia es <b>subir a un ancestro que englobe a ambos</b> (<code>ancestor::section</code>) y desde ahí <b>bajar</b> al objetivo (<code>//h3</code>). Si hubiera varias <code>section</code> anidadas, <code>ancestor::section[1]</code> tomaría la más cercana. Este "salto en U" (arriba y luego abajo) es la técnica más potente de XPath y la razón principal para preferirlo sobre CSS en DOMs complejos.</div>
+</details>
+</article>
+
+</main>
+
+<footer>
+  XPATH FORGE · Ejercicios avanzados · combina conceptos, entiende el trasfondo.<br>
+  <span class="badge">10 retos</span> <span class="badge">solución + teoría</span> <span class="badge">nivel medio/difícil</span>
+</footer>
+
+<script>
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('open');document.getElementById('drawerOverlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+document.querySelectorAll('pre').forEach(pre=>{
+  const btn=document.createElement('button');btn.className='copy';btn.textContent='copiar';
+  btn.addEventListener('click',()=>{const code=pre.querySelector('code')||pre;
+    navigator.clipboard.writeText(code.innerText).then(()=>{btn.textContent='✓ copiado';btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='copiar';btn.classList.remove('done');},1500);});});
+  pre.appendChild(btn);});
+</script>
+</body>
+</html>

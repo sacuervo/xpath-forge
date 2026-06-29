@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ejercicios Guiados — XPath Forge</title>
+<style>
+  :root{
+    --bg:#15171a;--bg-2:#1d2024;--panel:#23272c;--panel-2:#2b3036;--line:#3a4047;--steel:#7d868f;
+    --text:#e6e8ea;--muted:#9aa3ac;--amber:#ff8a1e;--amber-2:#ffb04d;--ember:#e24b1a;--ok:#43b581;--bad:#e25555;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;--sans:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,#15171a 0%,#13151800 200px),repeating-linear-gradient(45deg,#16181b 0 12px,#15171a 12px 24px);
+    color:var(--text);font-family:var(--sans);line-height:1.6}
+  a{color:var(--amber-2);text-decoration:none}
+  code,kbd,pre{font-family:var(--mono)}
+  header.site{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#101214,#16191d);border-bottom:3px solid var(--amber);box-shadow:0 6px 20px #0008}
+  .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:14px 22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px}
+  .logo{width:36px;height:36px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,var(--amber) 0 7px,var(--ember) 7px 14px);
+    box-shadow:inset 0 0 0 2px #0006,0 0 14px #ff8a1e55;display:grid;place-items:center;color:#1a1a1a;font-weight:900}
+  nav.top{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav.top a{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;border-radius:5px;border:1px solid transparent}
+  nav.top a:hover{color:var(--text);background:#ffffff0d}
+  nav.top a.active{color:var(--amber);border-color:var(--amber);background:#ff8a1e14}
+  .hamb{font-size:20px;line-height:1;padding:8px 13px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--text)}
+  .hamb:hover{border-color:var(--amber);color:var(--amber-2)}
+  .drawer-overlay{position:fixed;inset:0;background:#000a;z-index:60;opacity:0;visibility:hidden;transition:.25s}
+  .drawer-overlay.open{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:320px;max-width:85vw;z-index:70;
+    background:linear-gradient(180deg,#101214,#1a1d21);border-right:3px solid var(--amber);
+    transform:translateX(-100%);transition:transform .28s ease;box-shadow:6px 0 30px #000b;overflow-y:auto}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;font-weight:800;letter-spacing:.5px;color:var(--amber);border-bottom:1px solid var(--line);text-transform:uppercase;font-size:13px}
+  .drawer-head button{background:none;border:none;color:var(--muted);font-size:20px;padding:0 4px;cursor:pointer}
+  .drawer-head button:hover{color:var(--amber)}
+  .drawer-nav{display:flex;flex-direction:column;padding:10px}
+  .drawer-nav a{color:var(--muted);font-size:14px;font-weight:600;padding:10px 12px;border-radius:6px;border-left:3px solid transparent}
+  .drawer-nav a:hover{color:var(--text);background:#ffffff0d;border-left-color:var(--amber)}
+  .drawer-nav .grp{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.7px;padding:14px 12px 4px;font-weight:700}
+  .hero{max-width:1180px;margin:0 auto;padding:46px 22px 18px}
+  .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px;letter-spacing:-1px;line-height:1.05}
+  .hero h1 span{color:var(--amber)}
+  .hero p{color:var(--muted);max-width:740px;font-size:17px}
+  main{max-width:900px;margin:0 auto;padding:10px 22px 90px}
+  article{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-left:4px solid var(--amber);
+    border-radius:10px;padding:8px 30px 26px;margin:24px 0;box-shadow:0 4px 18px #0006}
+  article > h2{font-size:22px;margin:24px 0 4px;display:flex;align-items:center;gap:10px;scroll-margin-top:84px}
+  .vid{font-family:var(--mono);color:var(--ember);font-size:13px;background:#0003;border:1px solid var(--line);padding:3px 9px;border-radius:6px;white-space:nowrap}
+  h3{color:var(--amber-2);font-size:15px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+  p{margin:10px 0}
+  .muted{color:var(--muted)} strong{color:#fff}
+  pre{position:relative;background:#0d0f11;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font-size:13.5px;line-height:1.5;margin:12px 0}
+  pre code{color:#dfe6ee} pre .cmt{color:#6f7a85} pre .hl{color:var(--amber-2);font-weight:700}
+  :not(pre)>code{background:#0d0f11;border:1px solid var(--line);color:var(--amber-2);padding:1.5px 6px;border-radius:5px;font-size:13px}
+  .copy{position:absolute;top:8px;right:8px;font-family:var(--sans);font-size:11px;font-weight:700;cursor:pointer;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:4px 9px;border-radius:5px}
+  .copy:hover{border-color:var(--amber);color:var(--amber-2)} .copy.done{color:var(--ok);border-color:var(--ok)}
+  /* theory + steps */
+  .theory{background:#0d0f11;border:1px solid var(--line);border-left:3px solid var(--amber-2);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:14.5px}
+  .theory b{color:#fff}
+  .target{background:#1a130a;border:1px dashed var(--amber);border-radius:8px;padding:12px 14px;margin:14px 0;font-size:14px}
+  .target b{color:var(--amber-2)}
+  .step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,var(--amber),var(--ember));color:#1a1a1a;font-weight:900;display:grid;place-items:center;font-size:14px;box-shadow:0 0 10px #ff8a1e44}
+  .step .body{flex:1;min-width:0}
+  .step .body p{margin:2px 0 6px}
+  .final{background:#0c1a12;border:1px solid var(--ok);border-radius:8px;padding:12px 14px;margin:14px 0}
+  .final .lbl{color:var(--ok);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .final code{background:none;border:none;color:var(--ok);font-size:15px;padding:0;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  thead th{background:#0d0f11;color:var(--amber-2)}
+  .try{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:#ff8a1e14;border:1px solid var(--amber);color:var(--amber-2);padding:6px 12px;border-radius:6px}
+  footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:30px 22px;font-size:13px;max-width:1180px;margin:0 auto}
+  .badge{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);color:var(--steel);padding:2px 7px;border-radius:5px}
+  .toc{display:grid;gap:8px;grid-template-columns:1fr;margin-top:10px}
+  @media(min-width:640px){.toc{grid-template-columns:1fr 1fr}}
+  .toc a{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:14px;color:var(--text);font-weight:600}
+  .toc a:hover{border-color:var(--amber);color:var(--amber-2)}
+  .toc a span{color:var(--ember);font-family:var(--mono);font-size:12px;margin-right:6px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="bar">
+    <button class="hamb" onclick="toggleDrawer()" aria-label="Abrir índice">☰</button>
+    <div class="brand"><div class="logo">X</div> XPATH&nbsp;FORGE</div>
+    <nav class="top">
+      <a href="index.html">Laboratorio</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="ejercicios.html" class="active">Guiados</a>
+      <a href="avanzados.html">Avanzados</a>
+    </nav>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Índice de ejercicios guiados">
+  <div class="drawer-head"><span>🧭 Ejercicios guiados</span><button onclick="closeDrawer()" aria-label="Cerrar">✕</button></div>
+  <nav class="drawer-nav">
+    <a href="#intro" onclick="closeDrawer()">Cómo usar esta página</a>
+    <span class="grp">Fundamentos</span>
+    <a href="#g1" onclick="closeDrawer()">#1 · Sintaxis básica</a>
+    <a href="#g2" onclick="closeDrawer()">#2 · Relativo vs absoluto</a>
+    <a href="#g3" onclick="closeDrawer()">#3 · starts-with()</a>
+    <a href="#g4" onclick="closeDrawer()">#4 · contains()</a>
+    <a href="#g5" onclick="closeDrawer()">#5 · text()</a>
+    <a href="#g6" onclick="closeDrawer()">#6 · AND / OR</a>
+    <span class="grp">Ejes (Axes)</span>
+    <a href="#g7" onclick="closeDrawer()">#7 · parent · child · self</a>
+    <a href="#g8" onclick="closeDrawer()">#8 · descendant</a>
+    <a href="#g9" onclick="closeDrawer()">#9 · ancestor</a>
+    <a href="#g10" onclick="closeDrawer()">#10 · following</a>
+    <a href="#g11" onclick="closeDrawer()">#11 · preceding</a>
+    <span class="grp">Ir a</span>
+    <a href="wiki.html">📖 Wiki</a>
+    <a href="avanzados.html">🔥 Avanzados</a>
+    <a href="index.html">🧪 Laboratorio</a>
+  </nav>
+</aside>
+
+<div class="hero" id="intro">
+  <h1>Ejercicios <span>guiados</span> paso a paso</h1>
+  <p>Cada bloque sigue la misma receta: primero la <strong>teoría</strong> del concepto, luego un <strong>objetivo</strong> concreto, y por último la <strong>construcción del XPath paso a paso</strong> explicando el porqué de cada decisión. Trabaja de arriba hacia abajo: al terminar habrás recorrido todo lo del wiki, pero entendiendo el razonamiento, no memorizando.</p>
+  <div class="theory" style="margin-top:14px">
+    <b>Sugerencia de flujo:</b> lee la teoría → tapa el resultado final → intenta construir el XPath con los pasos → comprueba la versión final → llévalo al <a href="index.html#tester">Tester del Laboratorio</a> para verlo resaltar en vivo.
+  </div>
+  <div class="toc">
+    <a href="#g1"><span>#1</span>Sintaxis básica</a>
+    <a href="#g2"><span>#2</span>Relativo vs absoluto</a>
+    <a href="#g3"><span>#3</span>starts-with()</a>
+    <a href="#g4"><span>#4</span>contains()</a>
+    <a href="#g5"><span>#5</span>text()</a>
+    <a href="#g6"><span>#6</span>AND / OR</a>
+    <a href="#g7"><span>#7</span>parent · child · self</a>
+    <a href="#g8"><span>#8</span>descendant</a>
+    <a href="#g9"><span>#9</span>ancestor</a>
+    <a href="#g10"><span>#10</span>following</a>
+    <a href="#g11"><span>#11</span>preceding</a>
+  </div>
+</div>
+
+<main>
+
+<!-- G1 -->
+<article>
+<h2 id="g1"><span class="vid">Guiado #1</span> Sintaxis básica: <code>//tag[@attr='valor']</code></h2>
+<div class="theory">
+<b>Teoría.</b> Un XPath relativo se compone de tres piezas: <code>//</code> (busca en todo el documento), el <b>nombre de etiqueta</b> (<code>input</code>, <code>button</code>…) y un <b>predicado</b> entre corchetes que filtra por atributo: <code>[@id='x']</code>. El <code>@</code> siempre precede a un nombre de atributo. Si no sabes el tag, usa el comodín <code>*</code>: <code>//*[@id='x']</code>.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> localizar el campo de usuario de un formulario de login a partir de este HTML.</div>
+<pre><code>&lt;form id="loginForm"&gt;
+  &lt;input id="username" name="user" type="text" /&gt;
+  &lt;input id="password" name="pass" type="password" /&gt;
+&lt;/form&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Empieza por lo que buscas.</b> Es un <code>input</code>, así que la base es <code>//input</code>. Eso aún devuelve los dos campos.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Filtra con el atributo más estable.</b> El <code>id</code> es único: añade el predicado <code>[@id='username']</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Verifica unicidad.</b> Como el id es único, ahora hay exactamente 1 coincidencia. Si el id no fuera único usarías <code>name</code> o <code>type</code> para acotar (ver Guiado #6).</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//input[@id='username']</code></div>
+<a class="try" href="index.html#tester">▶ Probar en el Tester</a> &nbsp; <a class="try" href="wiki.html#v1">📖 Repasar teoría #1</a>
+</article>
+
+<!-- G2 -->
+<article>
+<h2 id="g2"><span class="vid">Guiado #2</span> Relativo vs absoluto</h2>
+<div class="theory">
+<b>Teoría.</b> El XPath <b>absoluto</b> arranca en la raíz con una sola barra (<code>/html/body/...</code>) y describe cada paso del camino: si alguien inserta un <code>&lt;div&gt;</code> en medio, se rompe. El <b>relativo</b> arranca con <code>//</code> y salta directo al elemento por sus atributos, sin importar dónde esté. <b>Regla de oro:</b> en automatización siempre relativo.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> convertir el XPath absoluto que copia DevTools en uno robusto.</div>
+<pre><code>&lt;body&gt;&lt;div&gt;&lt;div class="wrap"&gt;&lt;form&gt;
+   &lt;input id="email" type="email" /&gt;
+&lt;/form&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Mira el absoluto.</b> DevTools daría algo como <code>/html/body/div/div/form/input</code>. Cuenta cuántos pasos dependen de la estructura: todos.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Identifica un ancla única.</b> El <code>input</code> tiene <code>id="email"</code>. Eso es todo lo que necesitas.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Reescribe con <code>//</code>.</b> Descarta toda la cadena y apunta directo: <code>//input[@id='email']</code>. Ahora puedes añadir o quitar <code>&lt;div&gt;</code> y el selector sigue funcionando.</p></div></div>
+<div class="final"><div class="lbl">Frágil → Robusto</div><code>/html/body/div/div/form/input  →  //input[@id='email']</code></div>
+<a class="try" href="wiki.html#v2">📖 Repasar teoría #2</a>
+</article>
+
+<!-- G3 -->
+<article>
+<h2 id="g3"><span class="vid">Guiado #3</span> <code>starts-with()</code> para IDs dinámicos</h2>
+<div class="theory">
+<b>Teoría.</b> Muchos frameworks generan IDs como <code>email_input_48213</code> donde solo el prefijo es estable. <code>starts-with(@atributo, 'prefijo')</code> coincide si el valor <b>empieza</b> por esa cadena. También funciona sobre texto con <code>starts-with(text(),'…')</code>.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> localizar el input de email aunque el sufijo numérico cambie en cada carga.</div>
+<pre><code>&lt;input id="email_input_48213" type="email" /&gt;
+&lt;!-- en la siguiente carga: id="email_input_91077" --&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Detecta la parte estable.</b> Siempre empieza por <code>email_input_</code>; lo que cambia es el número final.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Cambia igualdad por función.</b> En vez de <code>[@id='email_input_48213']</code> (frágil), usa <code>[starts-with(@id,'email_input_')]</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Monta el XPath.</b> <code>//input[starts-with(@id,'email_input_')]</code>. Sobrevive a cualquier sufijo.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//input[starts-with(@id,'email_input_')]</code></div>
+<a class="try" href="index.html#dynamic-id">▶ Practicar con IDs dinámicos</a> &nbsp; <a class="try" href="wiki.html#v3">📖 Teoría #3</a>
+</article>
+
+<!-- G4 -->
+<article>
+<h2 id="g4"><span class="vid">Guiado #4</span> <code>contains()</code> — subcadena en cualquier posición</h2>
+<div class="theory">
+<b>Teoría.</b> <code>contains(@atributo,'subcadena')</code> coincide si la subcadena aparece <b>en cualquier lugar</b> del valor. Es más flexible que <code>starts-with()</code> y resuelve el caso de <b>multi-clase</b>: <code>class="btn btn-lg btn-primary"</code> se localiza con <code>contains(@class,'btn-primary')</code>, algo que <code>@class='btn-primary'</code> (igualdad exacta) no logra.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> localizar el botón primario aunque tenga varias clases.</div>
+<pre><code>&lt;button class="btn btn-lg btn-primary"&gt;Guardar&lt;/button&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Por qué falla la igualdad.</b> <code>//button[@class='btn-primary']</code> no coincide: el atributo entero es <code>"btn btn-lg btn-primary"</code>, no <code>"btn-primary"</code>.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Usa contains sobre la clase distintiva.</b> <code>contains(@class,'btn-primary')</code> ignora las demás clases.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Resultado.</b> <code>//button[contains(@class,'btn-primary')]</code>.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//button[contains(@class,'btn-primary')]</code></div>
+<a class="try" href="wiki.html#v4">📖 Teoría #4</a>
+</article>
+
+<!-- G5 -->
+<article>
+<h2 id="g5"><span class="vid">Guiado #5</span> <code>text()</code> — localizar por texto visible</h2>
+<div class="theory">
+<b>Teoría.</b> <code>text()</code> apunta al <b>nodo de texto directo</b> del elemento. <code>[text()='Enviar']</code> exige coincidencia exacta; <code>[contains(text(),'Env')]</code> permite parcial. <b>Límite clave:</b> <code>text()</code> no ve el texto que está dentro de elementos hijos.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> hacer clic en el enlace "¿Olvidaste tu contraseña?".</div>
+<pre><code>&lt;a href="/reset"&gt;¿Olvidaste tu contraseña?&lt;/a&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>No hay id ni clase útil.</b> El único rasgo único es el texto visible.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Coincidencia exacta.</b> <code>//a[text()='¿Olvidaste tu contraseña?']</code>. Si el texto pudiera variar (mayúsculas, signos), usa parcial: <code>//a[contains(text(),'Olvidaste')]</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Cuidado con espacios.</b> Si hay espacios sobrantes, envuelve con <code>normalize-space()</code>: <code>//a[normalize-space(text())='¿Olvidaste tu contraseña?']</code>.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//a[contains(text(),'Olvidaste')]</code></div>
+<a class="try" href="wiki.html#v5">📖 Teoría #5</a>
+</article>
+
+<!-- G6 -->
+<article>
+<h2 id="g6"><span class="vid">Guiado #6</span> Operadores <code>and</code> / <code>or</code></h2>
+<div class="theory">
+<b>Teoría.</b> Dentro de un predicado, <code>and</code> exige que se cumplan <b>ambas</b> condiciones (acota); <code>or</code> acepta <b>cualquiera</b> (amplía). Puedes mezclar funciones con atributos, y controlar precedencia con paréntesis: <code>[(@type='text' or @type='email') and contains(@name,'user')]</code>.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> localizar el campo de contraseña cuando hay varios inputs con la misma clase.</div>
+<pre><code>&lt;input class="field" type="text"     name="user" /&gt;
+&lt;input class="field" type="password" name="pass" /&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Una sola condición no basta.</b> <code>//input[@class='field']</code> devuelve los dos.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Suma una segunda condición con <code>and</code>.</b> El tipo distingue: <code>@type='password'</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Combina.</b> <code>//input[@class='field' and @type='password']</code> → 1 resultado.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//input[@class='field' and @type='password']</code></div>
+<a class="try" href="index.html#functions">▶ Practicar AND/OR</a> &nbsp; <a class="try" href="wiki.html#v6">📖 Teoría #6</a>
+</article>
+
+<!-- G7 -->
+<article>
+<h2 id="g7"><span class="vid">Guiado #7</span> Ejes <code>parent</code> · <code>child</code> · <code>self</code></h2>
+<div class="theory">
+<b>Teoría.</b> Los ejes navegan relaciones del árbol: <code>child::</code> baja un nivel (equivale a <code>/</code>), <code>parent::</code> sube un nivel (equivale a <code>/..</code>), <code>self::</code> es el nodo actual. Sintaxis: <code>nodo/eje::prueba</code>.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> desde el input, llegar al <code>&lt;div&gt;</code> que lo contiene para leer su clase.</div>
+<pre><code>&lt;div class="form-group"&gt;
+  &lt;label&gt;Usuario&lt;/label&gt;
+  &lt;input id="username" type="text" /&gt;
+&lt;/div&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Parte del nodo conocido.</b> <code>//input[@id='username']</code>.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Sube al padre.</b> Añade <code>/parent::div</code> para subir un nivel exigiendo que el padre sea un <code>div</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Alternativa.</b> <code>/parent::*</code> sube sin importar el tag; <code>/..</code> es la abreviatura.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//input[@id='username']/parent::div</code></div>
+<a class="try" href="index.html#axes">▶ Practicar ejes</a> &nbsp; <a class="try" href="wiki.html#v7">📖 Teoría #7</a>
+</article>
+
+<!-- G8 -->
+<article>
+<h2 id="g8"><span class="vid">Guiado #8</span> Eje <code>descendant</code></h2>
+<div class="theory">
+<b>Teoría.</b> <code>descendant::</code> alcanza elementos anidados a <b>cualquier profundidad</b> (hijos, nietos…). Es lo que hace el <code>//</code> intermedio: <code>//form//input</code> ≡ <code>//form/descendant::input</code>. Útil cuando no sabes cuántos contenedores hay en medio.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> obtener todos los inputs del formulario, estén o no envueltos en divs.</div>
+<pre><code>&lt;form id="loginForm"&gt;
+  &lt;div&gt;&lt;input id="username" /&gt;&lt;/div&gt;
+  &lt;input id="remember" type="checkbox" /&gt;
+&lt;/form&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>El hijo directo se queda corto.</b> <code>//form[@id='loginForm']/input</code> solo ve <code>#remember</code> (el otro está dentro de un div).</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Atraviesa cualquier nivel.</b> Usa <code>//form[@id='loginForm']//input</code> (descendant abreviado) → encuentra los dos.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Versión explícita.</b> <code>//form[@id='loginForm']/descendant::input</code> hace exactamente lo mismo.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//form[@id='loginForm']//input</code></div>
+<a class="try" href="wiki.html#v8">📖 Teoría #8</a>
+</article>
+
+<!-- G9 -->
+<article>
+<h2 id="g9"><span class="vid">Guiado #9</span> Eje <code>ancestor</code></h2>
+<div class="theory">
+<b>Teoría.</b> <code>ancestor::</code> sube por <b>todos</b> los niveles (padre, abuelo…). El patrón estrella: conoces el texto de una celda y necesitas su fila o un botón de esa misma fila — subes con <code>ancestor::tr</code> y vuelves a bajar.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> hacer clic en el botón "Editar" de la fila cuyo nombre es "John".</div>
+<pre><code>&lt;tr&gt;&lt;td&gt;John&lt;/td&gt;&lt;td&gt;&lt;button&gt;Editar&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Jane&lt;/td&gt;&lt;td&gt;&lt;button&gt;Editar&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Ancla por texto.</b> <code>//td[text()='John']</code> identifica la celda correcta.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Sube a la fila.</b> <code>/ancestor::tr</code> te lleva a su <code>&lt;tr&gt;</code> sin importar cuántos niveles haya.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Baja al botón.</b> Desde la fila, <code>//button[text()='Editar']</code> apunta al botón de esa fila.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//td[text()='John']/ancestor::tr//button[text()='Editar']</code></div>
+<a class="try" href="wiki.html#v9">📖 Teoría #9</a>
+</article>
+
+<!-- G10 -->
+<article>
+<h2 id="g10"><span class="vid">Guiado #10</span> <code>following</code> y <code>following-sibling</code></h2>
+<div class="theory">
+<b>Teoría.</b> <code>following-sibling::</code> selecciona hermanos (mismo padre) que vienen <b>después</b>; <code>following::</code> selecciona cualquier nodo posterior en todo el documento, aunque esté en otra rama. Con índice <code>[1]</code> tomas el más cercano.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> escribir en el input que sigue a la etiqueta "Contraseña".</div>
+<pre><code>&lt;div class="form-group"&gt;
+  &lt;label&gt;Contraseña&lt;/label&gt;
+  &lt;input type="password" id="password" /&gt;
+&lt;/div&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Ancla en la etiqueta.</b> <code>//label[text()='Contraseña']</code>.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Salta al hermano siguiente.</b> Como label e input comparten padre, usa <code>/following-sibling::input</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>Si hay varios, toma el primero.</b> <code>/following-sibling::input[1]</code> evita ambigüedad.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//label[text()='Contraseña']/following-sibling::input[1]</code></div>
+<a class="try" href="wiki.html#v10">📖 Teoría #10</a>
+</article>
+
+<!-- G11 -->
+<article>
+<h2 id="g11"><span class="vid">Guiado #11</span> <code>preceding</code> y <code>preceding-sibling</code></h2>
+<div class="theory">
+<b>Teoría.</b> Son los espejos de #10 hacia atrás: <code>preceding-sibling::</code> = hermanos anteriores (mismo padre); <code>preceding::</code> = cualquier nodo anterior en el documento. Importante: estos ejes devuelven los nodos en <b>orden inverso</b>, así que <code>[1]</code> es el hermano más cercano hacia arriba.
+</div>
+<div class="target"><b>🎯 Objetivo:</b> obtener la etiqueta que precede al input de email.</div>
+<pre><code>&lt;div class="form-group"&gt;
+  &lt;label&gt;Email&lt;/label&gt;
+  &lt;input type="email" id="email" /&gt;
+&lt;/div&gt;</code></pre>
+<div class="step"><div class="n">1</div><div class="body"><p><b>Ancla en el input.</b> <code>//input[@id='email']</code>.</p></div></div>
+<div class="step"><div class="n">2</div><div class="body"><p><b>Retrocede al hermano label.</b> <code>/preceding-sibling::label</code>.</p></div></div>
+<div class="step"><div class="n">3</div><div class="body"><p><b>El más cercano.</b> <code>/preceding-sibling::label[1]</code> — recuerda que <code>[1]</code> aquí es el inmediatamente anterior.</p></div></div>
+<div class="final"><div class="lbl">XPath final</div><code>//input[@id='email']/preceding-sibling::label[1]</code></div>
+<a class="try" href="wiki.html#v11">📖 Teoría #11</a> &nbsp; <a class="try" href="avanzados.html">🔥 Pasar a los avanzados</a>
+</article>
+
+</main>
+
+<footer>
+  XPATH FORGE · Ejercicios guiados · de la teoría a la práctica, paso a paso.<br>
+  <span class="badge">11 conceptos</span> <span class="badge">construcción razonada</span> <span class="badge">enlazado al Tester</span>
+</footer>
+
+<script>
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('open');document.getElementById('drawerOverlay').classList.toggle('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerOverlay').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+document.querySelectorAll('pre').forEach(pre=>{
+  const btn=document.createElement('button');btn.className='copy';btn.textContent='copiar';
+  btn.addEventListener('click',()=>{const code=pre.querySelector('code')||pre;
+    navigator.clipboard.writeText(code.innerText).then(()=>{btn.textContent='✓ copiado';btn.classList.add('done');
+      setTimeout(()=>{btn.textContent='copiar';btn.classList.remove('done');},1500);});});
+  pre.appendChild(btn);});
+</script>
+</body>
+</html>
